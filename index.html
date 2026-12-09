@@ -917,51 +917,69 @@ tbody tr:hover { background: var(--sky-50); }
   padding-bottom: 18px;
   margin-bottom: 22px;
 }
-.a4-preview-paper .gov-official-memo { font-size: 15.5pt; line-height: 1.42; color: #000; }
-.a4-preview-paper .gov-memo-head-wrap { position: relative; min-height: 1.75cm; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 6px; }
-.a4-preview-paper .gov-memo-garuda { position: absolute; left: 0; top: 0; width: 1.65cm; height: auto; }
+.a4-preview-paper .gov-official-memo { font-size: 15.5pt; line-height: 1.44; color: #000; }
+.a4-preview-paper .gov-memo-head-wrap { position: relative; min-height: 1.75cm; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
+.a4-preview-paper .gov-memo-garuda { position: absolute; left: 0; top: 0; width: 1.55cm; height: auto; }
 .a4-preview-paper .gov-memo-main-title { font-size: 27pt; font-weight: 700; line-height: 1.05; }
-.a4-preview-paper .gov-memo-meta-row, .a4-preview-paper .gov-memo-meta-split { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+.a4-preview-paper .gov-memo-meta-row, .a4-preview-paper .gov-memo-meta-split { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; line-height: 1.32; }
 .a4-preview-paper .gov-memo-meta-half { display: flex; align-items: baseline; gap: 6px; flex: 1; }
 .a4-preview-paper .gov-memo-meta-label { font-size: 19pt; font-weight: 700; white-space: nowrap; }
 .a4-preview-paper .gov-memo-meta-val { font-size: 15.5pt; flex: 1; border-bottom: 1pt dotted #000; padding: 0 4px 1px; }
-.a4-preview-paper .gov-memo-to-row { margin: 8px 0; font-size: 15.5pt; }
-.a4-preview-paper .gov-memo-body-p { margin: 0 0 6px; text-indent: 2.3cm; text-align: justify; font-size: 15.5pt; line-height: 1.45; }
-.a4-preview-paper .gov-memo-plan-list { margin: 4px 0 8px 2.3cm; padding: 0; list-style: none; font-size: 15.5pt; line-height: 1.45; }
-.a4-preview-paper .gov-memo-closing { margin-top: 10px; text-indent: 2.3cm; font-size: 15.5pt; }
-.a4-preview-paper .gov-memo-sign-wrap { margin-top: 26px; margin-left: 44%; text-align: center; font-size: 15.5pt; line-height: 1.45; }
-.a4-preview-paper .gov-memo-sign-img { max-height: 46px; max-width: 180px; display: block; margin: 0 auto 4px; }
-.a4-preview-paper .gov-memo-sign-space { height: 34px; }
-.a4-preview-paper .gov-excel-title { text-align: center; line-height: 1.28; margin-bottom: 6px; }
+.a4-preview-paper .gov-memo-subject-row { width: 100%; margin-bottom: 6px; line-height: 1.42; font-size: 15.5pt; }
+.a4-preview-paper .gov-memo-subject-row .gov-memo-meta-label { margin-right: 8px; }
+.a4-preview-paper .gov-memo-subject-val { border-bottom: 1pt dotted #000; padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.a4-preview-paper .gov-memo-to-row { margin: 8px 0 10px; font-size: 15.5pt; font-weight: 400; }
+.a4-preview-paper .gov-memo-body-p { margin: 0 0 8px; text-indent: 2.4cm; text-align: justify; font-size: 15.5pt; line-height: 1.48; }
+.a4-preview-paper .gov-memo-plan-list { margin: 4px 0 10px 2.4cm; padding: 0; list-style: none; font-size: 15.5pt; line-height: 1.5; }
+.a4-preview-paper .gov-memo-closing { margin-top: 10px; text-indent: 1.1cm; font-size: 15.5pt; }
+.a4-preview-paper .gov-memo-sign-wrap { margin-top: 34px; margin-left: 36%; width: 58%; text-align: center; font-size: 15.5pt; line-height: 1.48; }
+.a4-preview-paper .gov-memo-sign-img { max-height: 48px; max-width: 185px; display: block; margin: 0 auto 4px; }
+.a4-preview-paper .gov-memo-sign-space { height: 42px; }
+.a4-preview-paper .gov-excel-title { text-align: center; line-height: 1.32; margin-bottom: 6px; }
 .a4-preview-paper .gov-excel-title .t-line { font-size: 15pt; font-weight: 700; color: #000; }
 .a4-preview-paper .gov-excel-roster { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11pt; background: #fff; }
-.a4-preview-paper .gov-excel-roster th, .a4-preview-paper .gov-excel-roster td { border: 1px solid #000; padding: 1.5px 1px; text-align: center; vertical-align: middle; background: #fff; color: #000; }
+.a4-preview-paper .gov-excel-roster th, .a4-preview-paper .gov-excel-roster td { border: 1px solid #000; padding: 1.5px 1px; text-align: center; vertical-align: middle; color: #000; }
+.a4-preview-paper .gov-excel-roster td { background: #fff; }
+.a4-preview-paper .gov-excel-roster thead th { background: #d9d9d9; font-weight: 700; }
+.a4-preview-paper .gov-excel-roster thead tr.hdr-bot th.day-hdr { background: #fff; font-weight: 700; }
+.a4-preview-paper .gov-excel-roster thead tr.hdr-bot th.day-hdr.is-hol,
+.a4-preview-paper .gov-excel-roster td.is-hol { background: #d9d9d9; }
 .a4-preview-paper .gov-excel-roster thead tr.hdr-top th.no-b { border-bottom: none; }
 .a4-preview-paper .gov-excel-roster thead tr.hdr-bot th.no-t { border-top: none; }
-.a4-preview-paper .gov-excel-roster tr.person-top td { border-bottom: none; height: 20px; }
-.a4-preview-paper .gov-excel-roster tr.person-bot td { border-top: none; height: 20px; }
-.a4-preview-paper .gov-excel-roster .col-no { width: 32px; }
-.a4-preview-paper .gov-excel-roster .col-person { width: 162px; text-align: left; padding-left: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.a4-preview-paper .gov-excel-roster .col-day { font-weight: 700; }
-.a4-preview-paper .gov-excel-roster .col-day-slash { font-weight: 700; font-size: 12.5pt; }
-.a4-preview-paper .gov-excel-roster .col-sum { width: 44px; font-weight: 700; }
-.a4-preview-paper .gov-excel-roster .col-sum-wide { width: 48px; font-weight: 700; }
+.a4-preview-paper .gov-excel-roster tr.person-top td { border-bottom: none; height: 22px; }
+.a4-preview-paper .gov-excel-roster tr.person-top td.span-mid { border-bottom: 1px solid #000; vertical-align: middle; }
+.a4-preview-paper .gov-excel-roster tr.person-bot td { border-top: none; height: 22px; }
+.a4-preview-paper .gov-excel-roster .col-no { width: 34px; }
+.a4-preview-paper .gov-excel-roster .col-person { width: 176px; text-align: left; padding-left: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a4-preview-paper .gov-excel-roster .col-day { font-weight: 400; }
+.a4-preview-paper .gov-excel-roster .col-day-slash { font-weight: 400; font-size: 12.5pt; }
+.a4-preview-paper .gov-excel-roster .col-sum { width: 44px; font-weight: 400; }
+.a4-preview-paper .gov-excel-roster .col-sum-wide { width: 50px; font-weight: 400; }
+.a4-preview-paper .gov-excel-roster thead .col-sum, .a4-preview-paper .gov-excel-roster thead .col-sum-wide { font-weight: 700; }
 .a4-preview-paper .gov-excel-roster tr.roster-total-row td.blank-no-border { border: none; background: #fff; }
-.a4-preview-paper .gov-excel-roster tr.roster-total-row td.total-box { border: 1px solid #000; font-weight: 700; height: 22px; }
-.a4-preview-paper .gov-excel-notes { margin-top: 6px; font-size: 13pt; line-height: 1.4; color: #000; }
-.a4-preview-paper .gov-excel-notes-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 13pt; }
-.a4-preview-paper .gov-excel-notes-table td { border: none; padding: 2px 4px; background: #fff; color: #000; }
-.a4-preview-paper .gov-excel-notes-table td.legend-box { border: 1px solid #000; width: 34px; text-align: center; font-weight: 700; }
+.a4-preview-paper .gov-excel-roster tr.roster-total-row td.total-box { border: 1px solid #000; background: #fff; font-weight: 400; height: 24px; }
+.a4-preview-paper .gov-excel-notes { margin-top: 8px; font-size: 13pt; line-height: 1.45; color: #000; }
+.a4-preview-paper .gov-excel-guard-notes { border-collapse: collapse; margin-top: 8px; margin-left: 34px; font-size: 13pt; line-height: 1.45; }
+.a4-preview-paper .gov-excel-guard-notes td { border: none; padding: 1px 6px 1px 0; vertical-align: top; background: #fff; color: #000; }
+.a4-preview-paper .gov-excel-guard-notes td.note-lbl { font-weight: 700; white-space: nowrap; padding-right: 14px; }
+.a4-preview-paper .gov-excel-notes-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-top: 4px; font-size: 13pt; }
+.a4-preview-paper .gov-excel-notes-table td { border: none; padding: 2px 6px; background: #fff; color: #000; }
+.a4-preview-paper .gov-excel-notes-table td.legend-box { border: 1px solid #000; width: 36px; height: 24px; text-align: center; font-weight: 400; }
 .a4-preview-paper .gov-title-block { text-align: center; line-height: 1.32; margin-bottom: 6px; }
 .a4-preview-paper .gov-title-block .line-main { font-size: 15pt; font-weight: 700; }
 .a4-preview-paper .gov-title-block .line-sub { font-size: 13.5pt; font-weight: 700; }
 .a4-preview-paper .gov-memo-title { text-align: center; font-size: 22pt; font-weight: 700; margin-bottom: 8px; }
-.a4-preview-paper .gov-table, .a4-preview-paper .gov-roster-table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
-.a4-preview-paper .gov-table th, .a4-preview-paper .gov-table td, .a4-preview-paper .gov-roster-table th, .a4-preview-paper .gov-roster-table td { border: 1px solid #000; padding: 2px 4px; background: #fff; color: #000; }
+.a4-preview-paper .gov-table, .a4-preview-paper .gov-roster-table, .a4-preview-paper .print-table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
+.a4-preview-paper .gov-table th, .a4-preview-paper .gov-table td, .a4-preview-paper .gov-roster-table th, .a4-preview-paper .gov-roster-table td, .a4-preview-paper .print-table th, .a4-preview-paper .print-table td { border: 1px solid #000; padding: 2px 4px; color: #000; }
+.a4-preview-paper .gov-table td, .a4-preview-paper .print-table td { background: #fff; }
+.a4-preview-paper .gov-table th, .a4-preview-paper .print-table th { background: #d9d9d9; font-weight: 700; text-align: center; }
 .a4-preview-paper .gov-roster-table { font-size: 9.5pt; table-layout: fixed; }
 .a4-preview-paper .gov-roster-table th, .a4-preview-paper .gov-roster-table td { text-align: center; padding: 1.5px 1px; }
+.a4-preview-paper .gov-roster-table thead tr:first-child th { background: #d9d9d9; }
+.a4-preview-paper .gov-roster-table thead tr:nth-child(2) th { background: #fff; }
+.a4-preview-paper .gov-roster-table thead tr:nth-child(2) th.col-sum { background: #d9d9d9; }
 .a4-preview-paper .gov-roster-table .col-person { width: 138px; text-align: left; padding-left: 4px; }
-.a4-preview-paper .gov-holiday-solid { background-color: #d6d6d6 !important; }
+.a4-preview-paper .gov-holiday-solid { background-color: #d9d9d9 !important; }
 .a4-preview-paper .gov-dual-signers { display: flex; justify-content: space-between; margin-top: 14px; font-size: 12.5pt; line-height: 1.5; }
 .a4-preview-paper .gov-dual-signers > div { width: 48%; text-align: center; }
 .a4-preview-paper .gov-notes { margin-top: 8px; font-size: 11.5pt; line-height: 1.4; }
@@ -979,15 +997,15 @@ tbody tr:hover { background: var(--sky-50); }
 }
 @page memo_a4 {
   size: A4 portrait;
-  margin: 17mm 20mm 18mm 28mm;
+  margin: 18mm 20mm 18mm 28mm;
 }
 @page landscape_a4 {
   size: A4 landscape;
-  margin: 7mm 6mm 7mm 6mm;
+  margin: 9mm 8mm 9mm 8mm;
 }
 @page landscape_tight {
   size: A4 landscape;
-  margin: 9mm 7mm 9mm 7mm;
+  margin: 10mm 8mm 10mm 8mm;
 }
 
 .print-page-portrait { page: portrait_a4; }
@@ -1055,23 +1073,29 @@ body {
 
 .print-header-center {
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  line-height: 1.3;
 }
 .print-header-center h1 {
-  font-size: 16pt;
-  margin: 0 0 4px;
+  font-size: 15.5pt;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: #000;
 }
 .print-header-center h2 {
-  font-size: 13.5pt;
-  margin: 0 0 4px;
+  font-size: 14pt;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: #000;
 }
 
 .print-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 8px;
-  font-size: 10pt;
+  font-size: 11.5pt;
   table-layout: fixed;
+  background: #fff !important;
 }
 .print-table thead {
   display: table-header-group;
@@ -1081,17 +1105,23 @@ body {
   break-inside: avoid;
 }
 .print-table th, .print-table td {
-  border: 1px solid #000;
+  border: 0.75pt solid #000;
   padding: 3px 5px;
-  vertical-align: top;
+  vertical-align: middle;
   overflow-wrap: break-word;
+  color: #000 !important;
+}
+.print-table td {
+  background: #fff !important;
 }
 .print-table th {
-  background: #eef2f7 !important;
+  background: #d9d9d9 !important;
   color: #000 !important;
   font-weight: 700;
   text-align: center;
 }
+.print-table td.center { text-align: center; }
+.print-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Compact HH:mm time columns & wide work results column for OT reports */
 .col-time { width: 46px !important; text-align: center; white-space: nowrap; }
@@ -1162,29 +1192,54 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 12pt;
+  background: #fff !important;
+}
+.gov-table thead {
+  display: table-header-group;
+}
+.gov-table tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 .gov-table th, .gov-table td {
-  border: 1px solid #000;
-  padding: 2px 4px;
+  border: 0.75pt solid #000;
+  padding: 3px 5px;
   vertical-align: middle;
+  color: #000 !important;
+}
+.gov-table td {
+  background: #fff !important;
 }
 .gov-table th {
   font-weight: 700;
   text-align: center;
-  background: #fff !important;
+  background: #d9d9d9 !important;
 }
+.gov-table td.center { text-align: center; }
+.gov-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .gov-roster-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 9.5pt;
+  background: #fff !important;
 }
 .gov-roster-table th, .gov-roster-table td {
-  border: 1px solid #000;
+  border: 0.75pt solid #000;
   padding: 1.5px 1px;
   text-align: center;
   vertical-align: middle;
   overflow: hidden;
+  color: #000 !important;
+}
+.gov-roster-table thead tr:first-child th {
+  background: #d9d9d9 !important;
+}
+.gov-roster-table thead tr:nth-child(2) th {
+  background: #fff !important;
+}
+.gov-roster-table thead tr:nth-child(2) th.col-sum {
+  background: #d9d9d9 !important;
 }
 .gov-roster-table .col-no { width: 26px; }
 .gov-roster-table .col-person {
@@ -1200,10 +1255,10 @@ body {
 .gov-roster-table .col-sig-wide { width: 72px; }
 .gov-roster-table .col-rem-wide { width: 82px; text-align: left; padding-left: 3px; }
 .gov-holiday-solid {
-  background-color: #d6d6d6 !important;
+  background-color: #d9d9d9 !important;
 }
 .gov-holiday-soft {
-  background-color: #efefef !important;
+  background-color: #e6e6e6 !important;
 }
 .gov-dual-signers {
   display: flex;
@@ -1224,13 +1279,13 @@ body {
   page-break-inside: avoid;
 }
 
-/* ===== บันทึกส่งแผน (ตรงต้นฉบับ บันทึกส่งแผน.docx 100%) ===== */
+/* ===== บันทึกข้อความราชการ (ตรงต้นฉบับ บันทึกส่งแผน.docx / ภาพแนบ 100%) ===== */
 .gov-official-memo {
   font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', 'Noto Sans Thai', sans-serif !important;
   color: #000 !important;
   background: #fff !important;
   font-size: 16pt;
-  line-height: 1.42;
+  line-height: 1.44;
 }
 .gov-memo-head-wrap {
   position: relative;
@@ -1238,18 +1293,18 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .gov-memo-garuda {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1.65cm;
+  width: 1.55cm;
   height: auto;
   display: block;
 }
 .gov-memo-main-title {
-  font-size: 29pt;
+  font-size: 28pt;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.2px;
@@ -1261,7 +1316,7 @@ body {
   gap: 8px;
   width: 100%;
   margin-bottom: 3px;
-  line-height: 1.35;
+  line-height: 1.32;
 }
 .gov-memo-meta-label {
   font-size: 20pt;
@@ -1279,10 +1334,10 @@ body {
 .gov-memo-meta-split {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   margin-bottom: 3px;
-  line-height: 1.35;
+  line-height: 1.32;
 }
 .gov-memo-meta-half {
   display: flex;
@@ -1290,52 +1345,69 @@ body {
   gap: 6px;
   flex: 1;
 }
+.gov-memo-subject-row {
+  width: 100%;
+  margin-bottom: 6px;
+  line-height: 1.42;
+  font-size: 16pt;
+}
+.gov-memo-subject-row .gov-memo-meta-label {
+  margin-right: 8px;
+}
+.gov-memo-subject-val {
+  border-bottom: 1pt dotted #000;
+  padding-bottom: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .gov-memo-to-row {
   margin-top: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: 16pt;
+  font-weight: 400;
 }
 .gov-memo-body-p {
-  margin: 0 0 6px;
-  text-indent: 2.4cm;
+  margin: 0 0 8px;
+  text-indent: 2.5cm;
   text-align: justify;
   font-size: 16pt;
-  line-height: 1.45;
+  line-height: 1.48;
 }
 .gov-memo-plan-list {
-  margin: 4px 0 8px 2.4cm;
+  margin: 4px 0 10px 2.5cm;
   padding: 0;
   list-style: none;
   font-size: 16pt;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .gov-memo-plan-list li {
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 .gov-memo-closing {
   margin-top: 10px;
-  text-indent: 2.4cm;
+  text-indent: 1.1cm;
   font-size: 16pt;
 }
 .gov-memo-sign-wrap {
-  margin-top: 28px;
-  margin-left: 44%;
+  margin-top: 38px;
+  margin-left: 36%;
+  width: 58%;
   text-align: center;
   font-size: 16pt;
-  line-height: 1.45;
+  line-height: 1.48;
   page-break-inside: avoid;
 }
 .gov-memo-sign-img {
-  max-height: 46px;
-  max-width: 180px;
+  max-height: 48px;
+  max-width: 185px;
   display: block;
   margin: 0 auto 4px;
 }
 .gov-memo-sign-space {
-  height: 36px;
+  height: 46px;
 }
 
-/* ===== แนบท้ายคำสั่ง OT / เวชปฏิบัติฯ / เวรรักษาการณ์ (ตรงต้นฉบับ Excel 100% พื้นขาวล้วน) ===== */
+/* ===== แนบท้ายคำสั่ง OT / เวชปฏิบัติฯ / เวรรักษาการณ์ (ตรงภาพแนบต้นฉบับ 100% หัวตารางและวันหยุดสีเทา #d9d9d9) ===== */
 .gov-excel-doc {
   font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', 'Noto Sans Thai', sans-serif !important;
   color: #000 !important;
@@ -1343,12 +1415,13 @@ body {
 }
 .gov-excel-title {
   text-align: center;
-  line-height: 1.28;
+  line-height: 1.32;
   margin-bottom: 6px;
 }
 .gov-excel-title .t-line {
-  font-size: 15.5pt;
+  font-size: 15pt;
   font-weight: 700;
+  color: #000 !important;
 }
 .gov-excel-roster {
   width: 100%;
@@ -1363,14 +1436,26 @@ body {
   padding: 1.5px 1px;
   text-align: center;
   vertical-align: middle;
-  background: #fff !important;
   color: #000 !important;
   line-height: 1.18;
   overflow: hidden;
 }
+.gov-excel-roster td {
+  background: #fff !important;
+}
 .gov-excel-roster thead th {
   font-weight: 700;
+  font-size: 11.5pt;
+  background: #d9d9d9 !important;
+}
+.gov-excel-roster thead tr.hdr-bot th.day-hdr {
+  background: #fff !important;
+  font-weight: 700;
   font-size: 11pt;
+}
+.gov-excel-roster thead tr.hdr-bot th.day-hdr.is-hol,
+.gov-excel-roster td.is-hol {
+  background: #d9d9d9 !important;
 }
 .gov-excel-roster thead tr.hdr-top th.no-b {
   border-bottom: none !important;
@@ -1380,21 +1465,25 @@ body {
 }
 .gov-excel-roster tr.person-top td {
   border-bottom: none !important;
-  padding-top: 2px;
-  padding-bottom: 0.5px;
-  height: 20px;
+  padding-top: 3px;
+  padding-bottom: 1px;
+  height: 22px;
+}
+.gov-excel-roster tr.person-top td.span-mid {
+  border-bottom: 0.75pt solid #000 !important;
+  vertical-align: middle !important;
 }
 .gov-excel-roster tr.person-bot td {
   border-top: none !important;
-  padding-top: 0.5px;
-  padding-bottom: 2px;
-  height: 20px;
+  padding-top: 1px;
+  padding-bottom: 3px;
+  height: 22px;
 }
 .gov-excel-roster .col-no {
-  width: 32px;
+  width: 34px;
 }
 .gov-excel-roster .col-person {
-  width: 162px;
+  width: 176px;
   text-align: left !important;
   padding-left: 5px !important;
   padding-right: 3px !important;
@@ -1403,19 +1492,23 @@ body {
   text-overflow: ellipsis;
 }
 .gov-excel-roster .col-day {
-  font-weight: 700;
+  font-weight: 400;
   font-size: 11.5pt;
 }
 .gov-excel-roster .col-day-slash {
-  font-weight: 700;
-  font-size: 13pt;
+  font-weight: 400;
+  font-size: 12.5pt;
 }
 .gov-excel-roster .col-sum {
   width: 44px;
-  font-weight: 700;
+  font-weight: 400;
 }
 .gov-excel-roster .col-sum-wide {
-  width: 48px;
+  width: 50px;
+  font-weight: 400;
+}
+.gov-excel-roster thead .col-sum,
+.gov-excel-roster thead .col-sum-wide {
   font-weight: 700;
 }
 .gov-excel-roster tr.roster-total-row td.blank-no-border {
@@ -1424,34 +1517,60 @@ body {
 }
 .gov-excel-roster tr.roster-total-row td.total-box {
   border: 0.75pt solid #000 !important;
-  font-weight: 700;
-  height: 22px;
+  background: #fff !important;
+  font-weight: 400;
+  height: 24px;
 }
 .gov-excel-notes {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 13.5pt;
-  line-height: 1.42;
+  line-height: 1.48;
   page-break-inside: avoid;
+}
+.gov-excel-guard-notes {
+  border-collapse: collapse;
+  margin-top: 8px;
+  margin-left: 34px;
+  font-size: 13.5pt;
+  line-height: 1.48;
+  page-break-inside: avoid;
+}
+.gov-excel-guard-notes td {
+  border: none !important;
+  padding: 1px 6px 1px 0;
+  vertical-align: top;
+  background: #fff !important;
+  color: #000 !important;
+}
+.gov-excel-guard-notes td.note-lbl {
+  font-weight: 700;
+  white-space: nowrap;
+  padding-right: 14px;
 }
 .gov-excel-notes-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 4px;
   margin-top: 4px;
   font-size: 13.5pt;
-  line-height: 1.38;
+  line-height: 1.4;
+  page-break-inside: avoid;
 }
 .gov-excel-notes-table td {
   border: none;
-  padding: 2px 4px;
+  padding: 2px 6px;
   vertical-align: middle;
   background: #fff !important;
+  color: #000 !important;
 }
 .gov-excel-notes-table td.legend-box {
   border: 0.75pt solid #000 !important;
-  width: 34px;
+  width: 36px;
+  height: 24px;
   text-align: center;
-  font-weight: 700;
-  font-size: 12pt;
+  font-weight: 400;
+  font-size: 13pt;
+  padding: 1px 2px;
 }
 
 /* ===== รายงานการรับ - จ่าย เวชภัณฑ์ยาและวัสดุ (ต้นฉบับ รพ.สต.บ้านห้วยอาลัย 100%) ===== */
@@ -1998,8 +2117,9 @@ function defaultHolidays() {
     { id: 16, holiday_date: '2026-12-05', name: 'วันพ่อแห่งชาติ' },
     { id: 17, holiday_date: '2026-12-07', name: 'วันหยุดชดเชยวันพ่อแห่งชาติ' },
     { id: 18, holiday_date: '2026-12-10', name: 'วันรัฐธรรมนูญ' },
-    { id: 19, holiday_date: '2026-12-31', name: 'วันสิ้นปี' },
-    { id: 20, holiday_date: '2027-01-01', name: 'วันขึ้นปีใหม่' }
+    { id: 19, holiday_date: '2026-12-16', name: 'วันหยุดพิเศษตามแผน ธ.ค. 69' },
+    { id: 20, holiday_date: '2026-12-31', name: 'วันสิ้นปี' },
+    { id: 21, holiday_date: '2027-01-01', name: 'วันขึ้นปีใหม่' }
   ];
 }
 
@@ -2405,7 +2525,7 @@ function createFullDemoState() {
         org_name: 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
         parent_agency: 'องค์การบริหารส่วนจังหวัดเลย',
         subdistrict: 'ตำบลชมเจริญ',
-        memo_subject: 'ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ประจำเดือน ธันวาคม 2569',
+        memo_subject: 'ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ ประจำเดือน ธันวาคม ๒๕๖๙',
         memo_to: 'นายกองค์การบริหารส่วนจังหวัดเลย',
         body_text: 'ด้วยโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย ตำบลชมเจริญ ขออนุมัติจัดทำแผนปฏิบัติงานนอกเวลาราชการ แผนปฏิบัติงานด้านสร้างเสริมสุขภาพและด้านเวชปฏิบัติ แผนปฏิบัติงานเวรรักษาการณ์  ประจำเดือน ธันวาคม พ.ศ.2569 บัดนี้ โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย ได้ดำเนินการเสร็จเรียบร้อยแล้ว จึงขอส่งแผนปฏิบัติงานดังนี้',
         plan_items: [
@@ -2866,7 +2986,24 @@ function migrateDbStateIfNeeded(st) {
         st.formSigners = freshDemo.formSigners;
       }
     }
-    st._huaiAlaiPlanFormsV3 = true;
+      st._huaiAlaiPlanFormsV3 = true;
+    changed = true;
+  }
+
+  // Ensure Dec 16, 2026 holiday shading & clean subject spacing exist for existing sessions
+  if (!st._huaiAlaiPrintStyleV4) {
+    if (!Array.isArray(st.holidays)) st.holidays = defaultHolidays();
+    if (!st.holidays.some(h => h.holiday_date === '2026-12-16')) {
+      const nextHId = Math.max(Number(st.seq?.holidays || 22), ...st.holidays.map(h => (Number(h.id) || 0) + 1));
+      st.holidays.push({ id: nextHId, holiday_date: '2026-12-16', name: 'วันหยุดพิเศษตามแผน ธ.ค. 69' });
+      if (st.seq) st.seq.holidays = nextHId + 1;
+    }
+    (st.payrollReports || []).forEach(r => {
+      if (r.report_type === 'plan_memo' && r.payload?.memo_subject === 'ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ประจำเดือน ธันวาคม 2569') {
+        r.payload.memo_subject = 'ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ ประจำเดือน ธันวาคม ๒๕๖๙';
+      }
+    });
+    st._huaiAlaiPrintStyleV4 = true;
     changed = true;
   }
 
@@ -3055,7 +3192,7 @@ function exportHtmlAsExcel(title, tableHtml, filename, landscape = true) {
 <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name>
 <x:WorksheetOptions><x:Print><x:ValidPrinterInfo/>${landscape ? '<x:Landscape/>' : ''}</x:Print><x:Selected/></x:WorksheetOptions>
 </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
-<style>body{font-family:'TH SarabunPSK','Sarabun',sans-serif;font-size:13pt;}table{border-collapse:collapse;}th,td{border:1px solid #000;padding:3px 6px;mso-number-format:"\\@";}.gov-holiday-col{background:#BFBFBF;}.gov-title-block,.gov-memo-title{text-align:center;font-weight:bold;}</style>
+<style>body{font-family:'TH SarabunPSK','Sarabun',sans-serif;font-size:13pt;}table{border-collapse:collapse;}th,td{border:1px solid #000;padding:3px 6px;mso-number-format:"\\@";}thead th{background:#D9D9D9;font-weight:bold;}thead tr.hdr-bot th.day-hdr{background:#FFFFFF;}thead tr.hdr-bot th.day-hdr.is-hol,td.is-hol,.gov-holiday-col,.gov-holiday-solid{background:#D9D9D9;}.blank-no-border{border:none !important;background:#FFFFFF !important;}.gov-title-block,.gov-memo-title,.gov-excel-title{text-align:center;font-weight:bold;}</style>
 </head><body>${title ? `<h3>${esc(title)}</h3>` : ''}${tableHtml}</body></html>`;
   downloadBlob(new Blob(['\uFEFF' + doc], { type: 'application/vnd.ms-excel;charset=utf-8' }), filename);
   showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว', 'success');
@@ -4377,6 +4514,11 @@ const PAYROLL_REPORT_TYPES = {
 };
 
 const THAI_DOW_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+const THAI_DIGITS = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
+
+function toThaiDigits(val) {
+  return String(val ?? '').replace(/[0-9]/g, d => THAI_DIGITS[Number(d)]);
+}
 
 function cleanOrgName(name) {
   return String(name || 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')
@@ -4423,11 +4565,11 @@ function buildPlanMemoPrintHtml({ report, payload = {}, org = {}, pageBreakAfter
   const orgTitle = cleanOrgName(payload.org_name || org.org_name);
   const parentAgency = payload.parent_agency || org.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย';
   const subdistrict = payload.subdistrict || 'ตำบลชมเจริญ';
-  const docNo = report.doc_no || payload.doc_no || 'ลย 51006.34/...............';
-  const dateText = report.sign_date ? formatThaiDate(report.sign_date, 'full') : '...........................................';
-  const subject = payload.memo_subject || `ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ประจำเดือน ${monthFull} ${yearBE}`;
+  const docNo = toThaiDigits(report.doc_no || payload.doc_no || 'ลย ๕๑๐๐๖.๓๔/...............');
+  const dateText = report.sign_date ? toThaiDigits(formatThaiDate(report.sign_date, 'full')) : '...........................................';
+  const subject = toThaiDigits(payload.memo_subject || `ขอส่งคำสั่งแผนปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ แผนเวชปฏิบัติฯ แผนเวรรักษาการณ์ ประจำเดือน ${monthFull} ${yearBE}`);
   const memoTo = payload.memo_to || `นายก${parentAgency}`;
-  const bodyText = payload.body_text || defaultPlanMemoBody(orgTitle, subdistrict, monthFull, yearBE);
+  const bodyText = toThaiDigits(payload.body_text || defaultPlanMemoBody(orgTitle, subdistrict, monthFull, yearBE));
   const planItems = Array.isArray(payload.plan_items) && payload.plan_items.length
     ? payload.plan_items.filter(x => String(x || '').trim())
     : defaultPlanMemoItems(orgTitle);
@@ -4459,19 +4601,18 @@ function buildPlanMemoPrintHtml({ report, payload = {}, org = {}, pageBreakAfter
         </div>
       </div>
 
-      <div class="gov-memo-meta-row">
-        <span class="gov-memo-meta-label">เรื่อง</span>
-        <span class="gov-memo-meta-val">${esc(subject)}</span>
+      <div class="gov-memo-subject-row">
+        <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">${esc(subject)}</span>
       </div>
 
       <div class="gov-memo-to-row">
-        <strong>เรียน</strong> &nbsp;&nbsp; ${esc(memoTo)}
+        เรียน &nbsp;&nbsp;&nbsp; ${esc(memoTo)}
       </div>
 
       <p class="gov-memo-body-p">${esc(bodyText)}</p>
 
       <ol class="gov-memo-plan-list">
-        ${planItems.map((txt, idx) => `<li>${idx + 1}.${esc(txt)}</li>`).join('')}
+        ${planItems.map((txt, idx) => `<li>${toThaiDigits(idx + 1)}.${esc(toThaiDigits(txt))}</li>`).join('')}
       </ol>
 
       <div class="gov-memo-closing">${esc(closingText)}</div>
@@ -4514,38 +4655,46 @@ function buildSalaryPrintHtml({ report, payload = {}, org = {}, mode = 'all' }) 
   const memoTotal = mSalAmt + mPosAmt + mPtsAmt + mOthAmt;
 
   const memoHtml = `
-    <div class="print-doc gov-form print-page-portrait ${mode === 'all' ? 'print-doc-break' : ''}">
-      <div class="gov-memo-title">บันทึกข้อความ</div>
-      <table style="width:100%; border-collapse:collapse; font-size:14pt; line-height:1.55;">
-        <tr>
-          <td colspan="2"><strong>ส่วนราชการ</strong>&nbsp;&nbsp;${esc(orgTitle)} &nbsp;&nbsp;&nbsp; ${esc(parentAgency)}</td>
-        </tr>
-        <tr>
-          <td style="width:55%;"><strong>ที่</strong>&nbsp;&nbsp;${esc(report.doc_no || 'ลย 51006.34/...............')}</td>
-          <td><strong>วันที่</strong>&nbsp;&nbsp;${esc(formatSignDateLong(report.sign_date))}</td>
-        </tr>
-        <tr>
-          <td colspan="2"><strong>เรื่อง</strong>&nbsp;&nbsp;${esc(payload.memo_subject || 'ขอเบิกจ่ายเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ')}</td>
-        </tr>
-        <tr>
-          <td colspan="2" style="padding-bottom:10px; border-bottom:1px solid #000;"><strong>เรียน</strong>&nbsp;&nbsp;${esc(payload.memo_to || 'ผู้อำนวยการกองสาธารณสุข')}</td>
-        </tr>
-      </table>
-
-      <div style="margin-top:14px; font-size:14pt; line-height:1.65; text-indent:48px;">
-        ด้วย${esc(orgTitle)} ขอเบิกเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ ประจำเดือน ${esc(monthFull)} พ.ศ. ${yearBE}
-        โดยเบิกจ่ายแผนงาน ${esc(payload.budget_plan || 'สาธารณสุข งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข')} ดังนี้
+    <div class="print-doc gov-official-memo print-page-memo ${mode === 'all' ? 'print-doc-break' : ''}">
+      <div class="gov-memo-head-wrap">
+        <img class="gov-memo-garuda" src="${GARUDA_DATA_URL}" alt="ตราครุฑ" />
+        <div class="gov-memo-main-title">บันทึกข้อความ</div>
+      </div>
+      <div class="gov-memo-meta-row">
+        <span class="gov-memo-meta-label">ส่วนราชการ</span>
+        <span class="gov-memo-meta-val">${esc(orgTitle)} &nbsp;&nbsp; ${esc(parentAgency)}</span>
+      </div>
+      <div class="gov-memo-meta-split">
+        <div class="gov-memo-meta-half" style="flex:1.05;">
+          <span class="gov-memo-meta-label">ที่</span>
+          <span class="gov-memo-meta-val">${esc(report.doc_no || 'ลย 51006.34/...............')}</span>
+        </div>
+        <div class="gov-memo-meta-half" style="flex:1;">
+          <span class="gov-memo-meta-label">วันที่</span>
+          <span class="gov-memo-meta-val">${esc(formatSignDateLong(report.sign_date))}</span>
+        </div>
+      </div>
+      <div class="gov-memo-subject-row">
+        <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">${esc(payload.memo_subject || 'ขอเบิกจ่ายเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ')}</span>
+      </div>
+      <div class="gov-memo-to-row">
+        เรียน &nbsp;&nbsp;&nbsp; ${esc(payload.memo_to || 'ผู้อำนวยการกองสาธารณสุข')}
       </div>
 
-      <table style="width:92%; margin:10px auto 6px; border-collapse:collapse; font-size:14pt; line-height:1.7;">
+      <p class="gov-memo-body-p">
+        ด้วย${esc(orgTitle)} ขอเบิกเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ ประจำเดือน ${esc(monthFull)} พ.ศ. ${yearBE}
+        โดยเบิกจ่ายแผนงาน ${esc(payload.budget_plan || 'สาธารณสุข งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข')} ดังนี้
+      </p>
+
+      <table style="width:94%; margin:8px auto 6px; border-collapse:collapse; font-size:15pt; line-height:1.6;">
         <tr>
           <td style="width:32px; text-align:center;">1</td>
           <td>เงินเดือนข้าราชการ</td>
-          <td style="width:60px; text-align:right;">จำนวน</td>
-          <td style="width:75px; text-align:center;">${mSalCnt || ''} &nbsp; ราย</td>
-          <td style="width:85px; text-align:right;">จำนวนเงิน</td>
-          <td style="width:125px; text-align:right; padding-right:8px;">${formatMoney(mSalAmt)}</td>
-          <td style="width:40px;">บาท</td>
+          <td style="width:55px; text-align:right;">จำนวน</td>
+          <td style="width:72px; text-align:center;">${mSalCnt || ''} &nbsp; ราย</td>
+          <td style="width:80px; text-align:right;">จำนวนเงิน</td>
+          <td style="width:120px; text-align:right; padding-right:8px;">${formatMoney(mSalAmt)}</td>
+          <td style="width:38px;">บาท</td>
         </tr>
         <tr>
           <td style="text-align:center;">2</td>
@@ -4581,20 +4730,20 @@ function buildSalaryPrintHtml({ report, payload = {}, org = {}, mode = 'all' }) 
         </tr>
       </table>
 
-      <div style="margin:10px 0 0 36px; font-size:14pt;">
+      <div style="margin:8px 0 0 24px; font-size:15pt;">
         <strong>ตัวอักษร</strong> &nbsp;&nbsp; (${esc(bahtText(memoTotal))})
       </div>
-      <div style="margin:14px 0 0 48px; font-size:14pt;">
+      <div class="gov-memo-closing">
         จึงเรียนมาเพื่อทราบและพิจารณาดำเนินการ
       </div>
 
-      <div style="margin-top:34px; margin-left:42%; text-align:center; font-size:14pt; line-height:1.65;">
-        ลงชื่อ ....................................................<br/>
-        ( ${esc(requesterName || '....................................................')} )<br/>
-        ${esc(requesterPos)}
+      <div class="gov-memo-sign-wrap" style="margin-top:28px;">
+        <div class="gov-memo-sign-space" style="height:36px;"></div>
+        <div>(${esc(requesterName || '....................................................')})</div>
+        <div>${esc(requesterPos)}</div>
       </div>
 
-      <div class="gov-notes" style="margin-top:38px; font-size:12.5pt;">
+      <div class="gov-notes" style="margin-top:26px; font-size:13pt;">
         <strong>หมายเหตุ</strong><br/>
         1 &nbsp; รพ.สต.ส่งเอกสารขอเบิกให้กองสาธารณสุข ภายในวันที่ 1 ของเดือน<br/>
         2 &nbsp; สามารถใช้เลขอาราบิก<br/>
@@ -4892,6 +5041,16 @@ function buildDutyAttachmentPrintHtml({
       ? 'วันที่ปฏิบัติงานเวรรักษาการณ์'
       : 'วันที่ปฏิบัติงานนอกเวลาราชการและวันหยุดราชการ (ด้านการรักษาพยาบาล)';
 
+  const holidayDaysFromRoster = new Set();
+  roster.forEach(p => {
+    Object.entries(p.holiday_days || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '' && String(v) !== '0') {
+        holidayDaysFromRoster.add(Number(k));
+      }
+    });
+  });
+  const isHolDay = (d) => isWeekendOrHoliday(report.year_ce, report.month_num, d, holidaySet) || holidayDaysFromRoster.has(d);
+
   let grandHol = 0;
   let grandWork = 0;
   const personSummary = [];
@@ -4911,16 +5070,14 @@ function buildDutyAttachmentPrintHtml({
         <tr class="person-top">
           <td class="col-no">${idx + 1}</td>
           <td class="col-person">${esc(person.staff_name)}</td>
-          ${daysArr.map(d => `<td class="col-day">${esc(daysMap[String(d)] || '')}</td>`).join('')}
-          <td class="col-sum-wide">${hrs}</td>
-          <td class="col-sum">${hrs}</td>
+          ${daysArr.map(d => `<td class="col-day ${isHolDay(d) ? 'is-hol' : ''}">${esc(daysMap[String(d)] || '')}</td>`).join('')}
+          <td rowspan="2" class="col-sum-wide span-mid">${hrs}</td>
+          <td rowspan="2" class="col-sum span-mid">${hrs}</td>
         </tr>
         <tr class="person-bot">
           <td class="col-no"></td>
           <td class="col-person">${esc(person.position || '')}</td>
-          ${daysArr.map(() => `<td>&nbsp;</td>`).join('')}
-          <td class="col-sum-wide"></td>
-          <td class="col-sum"></td>
+          ${daysArr.map(d => `<td class="${isHolDay(d) ? 'is-hol' : ''}">&nbsp;</td>`).join('')}
         </tr>
       `;
     }
@@ -4951,7 +5108,7 @@ function buildDutyAttachmentPrintHtml({
         ${daysArr.map(d => {
           const v = holMap[String(d)];
           const show = (v !== undefined && v !== null && String(v) !== '0') ? String(v) : '';
-          return `<td class="${cellCls}">${esc(show)}</td>`;
+          return `<td class="${cellCls} ${isHolDay(d) ? 'is-hol' : ''}">${esc(show)}</td>`;
         }).join('')}
         <td class="col-sum">${holSum || ''}</td>
         <td class="col-sum-wide"></td>
@@ -4963,7 +5120,7 @@ function buildDutyAttachmentPrintHtml({
         ${daysArr.map(d => {
           const v = wrkMap[String(d)];
           const show = (v !== undefined && v !== null && String(v) !== '0') ? String(v) : '';
-          return `<td class="${cellCls}">${esc(show)}</td>`;
+          return `<td class="${cellCls} ${isHolDay(d) ? 'is-hol' : ''}">${esc(show)}</td>`;
         }).join('')}
         <td class="col-sum"></td>
         <td class="col-sum-wide">${wrkSum || ''}</td>
@@ -4978,11 +5135,11 @@ function buildDutyAttachmentPrintHtml({
       <table class="gov-excel-notes-table">
         <tr>
           <td class="legend-box">ม....</td>
-          <td>${esc(payload.note_line1 || 'ออกปฏิบัติงานเวชปฏิบัติครอบครัว ในพื้นที่ หมู่ที่ 3 ถึง หมู่ที่ 5 ในวันจันทร์ - วันศุกร์  ปฏิบัติงานตั้งแต่เวลา 10.00 - 15.00 น.')}</td>
+          <td>${esc(toThaiDigits(payload.note_line1 || 'ออกปฏิบัติงานเวชปฏิบัติครอบครัว ในพื้นที่ หมู่ที่ ๓ ถึง หมู่ที่ ๕ ในวันจันทร์ - วันศุกร์  ปฏิบัติงานตั้งแต่เวลา ๑๐.๐๐ - ๑๕.๐๐ น.'))}</td>
         </tr>
         <tr>
           <td></td>
-          <td>${esc(payload.note_line2 || `ออกปฏิบัติงานเวชปฏิบัติครอบครัว จำนวนคนละ 7 วัน/เดือน (อ้างอิงตามแผนการใช้จ่ายเงินบำรุง ปีงบประมาณ ${report.fiscal_year_be})`)}</td>
+          <td>${esc(toThaiDigits(payload.note_line2 || `ออกปฏิบัติงานเวชปฏิบัติครอบครัว จำนวนคนละ ๗ วัน/เดือน (อ้างอิงตามแผนการใช้จ่ายเงินบำรุง ปีงบประมาณ ${report.fiscal_year_be})`))}</td>
         </tr>
         <tr>
           <td class="legend-box">O</td>
@@ -4994,17 +5151,26 @@ function buildDutyAttachmentPrintHtml({
     const inspectorName = payload.inspector_name || report.signer?.approver_name || 'นายเอกพล อาจโยธา';
     const inspectorPos = payload.inspector_position || report.signer?.approver_position || `ผู้อำนวยการ${orgTitle}`;
     footerNotesHtml = `
-      <div class="gov-excel-notes" style="padding-left:34px;">
-        <div>หมายเหตุ &nbsp;&nbsp;&nbsp; 1. ${esc(payload.note_line1_clean || 'เวรกลางคืน อยู่เวรตั้งแต่เวลา 16.31 – 08.30 น.')}</div>
-        <div style="padding-left:66px;">2. ${esc(payload.note_line2_clean || 'เวรวันเสาร์ - อาทิตย์ และวันหยุดนักขัตฤกษ์ อยู่เวรตั้งแต่เวลา 08.30 – 16.30 น.')}</div>
-        <div style="padding-left:66px;">3. ${esc(inspectorName)} &nbsp; ตำแหน่ง ${esc(inspectorPos)} เป็นผู้ตรวจเวร</div>
-      </div>
+      <table class="gov-excel-guard-notes">
+        <tr>
+          <td class="note-lbl">หมายเหตุ</td>
+          <td>1. ${esc(payload.note_line1_clean || 'เวรกลางคืน อยู่เวรตั้งแต่เวลา 16.31 – 08.30 น.')}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>2. ${esc(payload.note_line2_clean || 'เวรวันเสาร์ – อาทิตย์ และวันหยุดนักขัตฤกษ์ อยู่เวรตั้งแต่เวลา 08.30 – 16.30 น.')}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>3. ${esc(inspectorName)} &nbsp; ตำแหน่ง ${esc(inspectorPos)} เป็นผู้ตรวจเวร</td>
+        </tr>
+      </table>
     `;
   } else {
     footerNotesHtml = `
       <div class="gov-excel-notes" style="padding-left:34px;">
-        <div>${esc(payload.note_line1 || 'วันจันทร์ - วันศุกร์  ปฏิบัติงานตั้งแต่เวลา  16.31 - 18.31 น.')}</div>
-        <div>${esc(payload.note_line2 || 'วันเสาร์ - วันอาทิตย์ และวันหยุดนักขัตฤกษ์  ปฏิบัติงานตั้งแต่เวลา 08.30 - 12.30 น.')}</div>
+        <div>${esc(toThaiDigits(payload.note_line1 || 'วันจันทร์ - วันศุกร์  ปฏิบัติงานตั้งแต่เวลา  ๑๖.๓๑ - ๑๘.๓๑ น.'))}</div>
+        <div>${esc(toThaiDigits(payload.note_line2 || 'วันเสาร์ - วันอาทิตย์ และวันหยุดนักขัตฤกษ์  ปฏิบัติงานตั้งแต่เวลา ๐๘.๓๐ - ๑๒.๓๐ น.'))}</div>
       </div>
     `;
   }
@@ -5033,7 +5199,7 @@ function buildDutyAttachmentPrintHtml({
           </tr>
           <tr class="hdr-bot">
             <th class="col-person no-t" style="text-align:center !important;">ตำแหน่ง</th>
-            ${daysArr.map(d => `<th>${d}</th>`).join('')}
+            ${daysArr.map(d => `<th class="day-hdr ${isHolDay(d) ? 'is-hol' : ''}">${d}</th>`).join('')}
             ${isFamilyMed ? `
               <th class="col-sum-wide no-t">(ชม.)</th>
               <th class="col-sum no-t">(ชม.)</th>
@@ -5073,30 +5239,44 @@ function buildDutyAttachmentPrintHtml({
   const approverPos = report.signer?.approver_position || `ผู้อำนวยการ${orgTitle}`;
 
   const approvalMemoHtml = `
-    <div class="print-doc gov-form print-page-portrait print-doc-break">
-      <div class="gov-memo-title">บันทึกข้อความ</div>
-      <table style="width:100%; border-collapse:collapse; font-size:14pt; line-height:1.55;">
-        <tr><td colspan="2"><strong>ส่วนราชการ</strong>&nbsp;&nbsp;${esc(orgTitle)} &nbsp;&nbsp; ${esc(parentAgency)}</td></tr>
-        <tr>
-          <td style="width:55%;"><strong>ที่</strong>&nbsp;&nbsp;${esc(report.doc_no || '........................')}</td>
-          <td><strong>วันที่</strong>&nbsp;&nbsp;${esc(formatSignDateLong(report.sign_date || todayIsoLocal()))}</td>
-        </tr>
-        <tr><td colspan="2"><strong>เรื่อง</strong>&nbsp;&nbsp;ขออนุมัติเบิกจ่ายเงินค่าตอบแทน (${esc(report.title)})</td></tr>
-        <tr><td colspan="2" style="padding-bottom:8px; border-bottom:1px solid #000;"><strong>เรียน</strong>&nbsp;&nbsp;${esc(payload.memo_to || `นายก${parentAgency} / ผู้อำนวยการกองสาธารณสุข`)}</td></tr>
-      </table>
-      <div style="margin-top:12px; font-size:14pt; line-height:1.65; text-indent:44px;">
-        ตามคำสั่ง ${esc(parentAgency)} ที่ ${esc(orderNoText)} ลงวันที่ ${esc(orderDateText)} ได้มอบหมายให้เจ้าหน้าที่${esc(orgTitle)}
-        ปฏิบัติงานประจำเดือน ${esc(monthFull)} พ.ศ. ${yearBE} บัดนี้ได้ปฏิบัติงานเสร็จสิ้นแล้ว รวมผู้ปฏิบัติงานจำนวน ${activeSummary.length} ราย
-        รวมเวลา/วันปฏิบัติงานทั้งสิ้น ${totalUnits} ${isGuard ? 'วัน' : 'ชั่วโมง'}
-        ${rate > 0 ? `คิดเป็นเงินขอเบิกทั้งสิ้น <strong>${formatMoney(grandMoney)} บาท (${esc(bahtText(grandMoney))})</strong>` : ''}
-        ${fySum ? ` (ยอดเบิกจ่ายสะสมปีงบประมาณ ${report.fiscal_year_be} ก่อนงวดนี้ ${formatMoney(fySum.cumulative_paid_excluding_current)} บาท)` : ''}
-        ตามบัญชีแนบท้ายและหลักฐานการจ่ายเงินที่แนบมาพร้อมนี้
+    <div class="print-doc gov-official-memo print-page-memo print-doc-break">
+      <div class="gov-memo-head-wrap">
+        <img class="gov-memo-garuda" src="${GARUDA_DATA_URL}" alt="ตราครุฑ" />
+        <div class="gov-memo-main-title">บันทึกข้อความ</div>
       </div>
-      <div style="margin:12px 0 0 44px; font-size:14pt;">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
-      <div class="supervisor-center-block" style="margin-top:32px; font-size:14pt;">
-        ลงชื่อ ............................................................<br/>
-        (${esc(approverName || '....................................................')})<br/>
-        ${esc(approverPos)}
+      <div class="gov-memo-meta-row">
+        <span class="gov-memo-meta-label">ส่วนราชการ</span>
+        <span class="gov-memo-meta-val">${esc(orgTitle)} &nbsp;&nbsp; ${esc(parentAgency)}</span>
+      </div>
+      <div class="gov-memo-meta-split">
+        <div class="gov-memo-meta-half" style="flex:1.05;">
+          <span class="gov-memo-meta-label">ที่</span>
+          <span class="gov-memo-meta-val">${esc(toThaiDigits(report.doc_no || '........................'))}</span>
+        </div>
+        <div class="gov-memo-meta-half" style="flex:1;">
+          <span class="gov-memo-meta-label">วันที่</span>
+          <span class="gov-memo-meta-val">${esc(toThaiDigits(formatSignDateLong(report.sign_date || todayIsoLocal())))}</span>
+        </div>
+      </div>
+      <div class="gov-memo-subject-row">
+        <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">${esc(toThaiDigits(`ขออนุมัติเบิกจ่ายเงินค่าตอบแทน (${report.title})`))}</span>
+      </div>
+      <div class="gov-memo-to-row">
+        เรียน &nbsp;&nbsp;&nbsp; ${esc(payload.memo_to || `นายก${parentAgency} / ผู้อำนวยการกองสาธารณสุข`)}
+      </div>
+      <p class="gov-memo-body-p">
+        ตามคำสั่ง ${esc(parentAgency)} ที่ ${esc(toThaiDigits(orderNoText))} ลงวันที่ ${esc(toThaiDigits(orderDateText))} ได้มอบหมายให้เจ้าหน้าที่${esc(orgTitle)}
+        ปฏิบัติงานประจำเดือน ${esc(monthFull)} พ.ศ. ${toThaiDigits(yearBE)} บัดนี้ได้ปฏิบัติงานเสร็จสิ้นแล้ว รวมผู้ปฏิบัติงานจำนวน ${toThaiDigits(activeSummary.length)} ราย
+        รวมเวลา/วันปฏิบัติงานทั้งสิ้น ${toThaiDigits(totalUnits)} ${isGuard ? 'วัน' : 'ชั่วโมง'}
+        ${rate > 0 ? `คิดเป็นเงินขอเบิกทั้งสิ้น <strong>${toThaiDigits(formatMoney(grandMoney))} บาท (${esc(bahtText(grandMoney))})</strong>` : ''}
+        ${fySum ? ` (ยอดเบิกจ่ายสะสมปีงบประมาณ ${toThaiDigits(report.fiscal_year_be)} ก่อนงวดนี้ ${toThaiDigits(formatMoney(fySum.cumulative_paid_excluding_current))} บาท)` : ''}
+        ตามบัญชีแนบท้ายและหลักฐานการจ่ายเงินที่แนบมาพร้อมนี้
+      </p>
+      <div class="gov-memo-closing">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
+      <div class="gov-memo-sign-wrap">
+        <div class="gov-memo-sign-space"></div>
+        <div>(${esc(approverName || '....................................................')})</div>
+        <div>${esc(approverPos)}</div>
       </div>
     </div>
   `;
@@ -5366,7 +5546,7 @@ function buildReportPrintPackage({ detail, allReports = [], mode = 'default' }) 
         html: parts.join(''),
         landscape: false,
         mixedPages: sameMonth.length > 0,
-        margin: '17mm 20mm 18mm 28mm',
+        margin: '18mm 20mm 18mm 28mm',
         filename: `ชุดส่งแผนปฏิบัติงานครบชุด-${fileSuffix}`
       };
     }
@@ -5374,7 +5554,7 @@ function buildReportPrintPackage({ detail, allReports = [], mode = 'default' }) 
       html: buildPlanMemoPrintHtml({ report: r, payload, org }),
       landscape: false,
       mixedPages: false,
-      margin: '17mm 20mm 18mm 28mm',
+      margin: '18mm 20mm 18mm 28mm',
       filename: `บันทึกส่งแผน-${fileSuffix}`
     };
   }
@@ -5418,7 +5598,7 @@ function buildReportPrintPackage({ detail, allReports = [], mode = 'default' }) 
       }),
       landscape: !includeApprovalPack,
       mixedPages: includeApprovalPack,
-      margin: '9mm 7mm 9mm 7mm',
+      margin: '10mm 8mm 10mm 8mm',
       filename: `${labelMap[r.report_type] || r.report_type}-${fileSuffix}`
     };
   }
@@ -6852,6 +7032,7 @@ const { renderPayroll, renderLeave } = (() => {
 
 
 
+
 const REPORT_TYPES = PAYROLL_REPORT_TYPES;
 
 const DEFAULT_TITLES = {
@@ -7564,16 +7745,19 @@ async function renderPayroll(container, ctx) {
       }).join('');
 
       triggerPrintHtml(`
-        <div class="print-doc print-doc-break">
-          <div class="print-header-center"><h1>รายงานผลการปฏิบัติงานรายบุคคล (${THAI_MONTHS_FULL[r.month_num - 1]} ${yearBE})</h1><h2>${esc(detail.org.org_name)}</h2></div>
+        <div class="print-doc gov-form print-page-portrait print-doc-break">
+          <div class="gov-title-block">
+            <div class="line-main">รายงานผลการปฏิบัติงานรายบุคคล (${THAI_MONTHS_FULL[r.month_num - 1]} พ.ศ. ${yearBE})</div>
+            <div class="line-sub">${esc(detail.org.org_name)}</div>
+          </div>
           ${perPersonHtml || '<p style="text-align:center;">ยังไม่มีรายการเวลาปฏิบัติงาน</p>'}
         </div>
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>หลักฐานการจ่ายเงินค่าตอบแทนการปฏิบัติงานนอกเวลาราชการ (OT)</h1>
-            <h2>${esc(detail.org.org_name)} ประจำเดือน ${THAI_MONTHS_FULL[r.month_num - 1]} ${yearBE}</h2>
+        <div class="print-doc gov-form print-page-portrait">
+          <div class="gov-title-block">
+            <div class="line-main">หลักฐานการจ่ายเงินค่าตอบแทนการปฏิบัติงานนอกเวลาราชการ (OT)</div>
+            <div class="line-sub">${esc(detail.org.org_name)} ประจำเดือน ${THAI_MONTHS_FULL[r.month_num - 1]} พ.ศ. ${yearBE}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th style="width:45px;">ลำดับ</th><th>ชื่อ–สกุล</th><th style="width:70px;">ชั่วโมง</th><th style="width:95px;">จำนวนเงิน (บาท)</th><th style="width:120px;">ลายมือชื่อผู้รับเงิน</th></tr></thead>
             <tbody>
               ${staffGroups.map(([sname, list], idx) => {
@@ -7705,14 +7889,14 @@ async function renderLeave(container, ctx) {
 
     container.querySelector('#lv-print-summary')?.addEventListener('click', () => {
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>รายงานสรุปวันลารายเจ้าหน้าที่ ประจำปีงบประมาณ ${data.fiscal_year_be}</h1>
-            <h2>${esc(data.org.org_name)} (${esc(data.org.parent_agency)})</h2>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">รายงานสรุปวันลารายเจ้าหน้าที่ ประจำปีงบประมาณ ${data.fiscal_year_be}</div>
+            <div class="line-sub">${esc(data.org.org_name)} สังกัด${esc(data.org.parent_agency)}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead>
-              <tr><th style="width:42px;">ลำดับ</th><th>ชื่อ–สกุล</th><th>ตำแหน่ง</th><th style="width:65px;">ลาป่วย</th><th style="width:72px;">ลากิจ</th><th style="width:72px;">ลาคลอด</th><th style="width:72px;">พักผ่อน</th><th style="width:72px;">รวมวันลา</th><th style="width:82px;">พักผ่อนคงเหลือ</th></tr>
+              <tr><th style="width:42px;">ลำดับ</th><th>ชื่อ - สกุล</th><th>ตำแหน่ง</th><th style="width:65px;">ลาป่วย</th><th style="width:72px;">ลากิจ</th><th style="width:72px;">ลาคลอด</th><th style="width:72px;">พักผ่อน</th><th style="width:72px;">รวมวันลา</th><th style="width:88px;">พักผ่อนคงเหลือ</th></tr>
             </thead>
             <tbody>
               ${data.staff_summary.map((s, idx) => `
@@ -7854,40 +8038,80 @@ async function renderLeave(container, ctx) {
     container.querySelectorAll('[data-print-lv]').forEach(btn => btn.addEventListener('click', () => {
       const r = data.requests.find(x => x.id === Number(btn.dataset.printLv));
       triggerPrintHtml(`
-        <div class="print-doc print-doc-break">
-          <div class="print-header-center">
-            <h1>บันทึกข้อความ</h1>
-            <h2>${esc(data.org.org_name)} (${esc(data.org.parent_agency)})</h2>
+        <div class="print-doc gov-official-memo print-page-memo print-doc-break">
+          <div class="gov-memo-head-wrap">
+            <img class="gov-memo-garuda" src="${GARUDA_DATA_URL}" alt="ตราครุฑ" />
+            <div class="gov-memo-main-title">บันทึกข้อความ</div>
           </div>
-          <p><strong>ที่:</strong> ${esc(r.doc_no || '........................')} &nbsp;&nbsp; <strong>วันที่:</strong> ${formatThaiDate(r.created_at.slice(0, 10), 'full')}</p>
-          <p><strong>เรื่อง:</strong> ขออนุญาต${esc(r.leave_type)}</p>
-          <p><strong>เรียน:</strong> ${esc(r.approver_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}</p>
-          <p style="text-indent: 32px;">ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} มีความประสงค์ขออนุญาต${esc(r.leave_type)} ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')} มีกำหนด <strong>${r.day_count} ${esc(r.day_unit)}</strong> เนื่องจาก ${esc(r.reason || '—')}</p>
-          <div class="supervisor-center-block">
-            <strong>ความเห็นผู้บังคับบัญชา:</strong> ${esc(r.supervisor_opinion || 'เห็นควรอนุมัติ')}<br/><br/>
-            ลงชื่อ ............................................................<br/>
-            (${esc(r.supervisor_name || '....................................................')})<br/>
-            ${esc(r.supervisor_position || '')}
+          <div class="gov-memo-meta-row">
+            <span class="gov-memo-meta-label">ส่วนราชการ</span>
+            <span class="gov-memo-meta-val">${esc(data.org.org_name)} &nbsp;&nbsp; ${esc(data.org.parent_agency)}</span>
+          </div>
+          <div class="gov-memo-meta-split">
+            <div class="gov-memo-meta-half" style="flex:1.05;">
+              <span class="gov-memo-meta-label">ที่</span>
+              <span class="gov-memo-meta-val">${esc(r.doc_no || '........................')}</span>
+            </div>
+            <div class="gov-memo-meta-half" style="flex:1;">
+              <span class="gov-memo-meta-label">วันที่</span>
+              <span class="gov-memo-meta-val">${formatThaiDate(r.created_at.slice(0, 10), 'full')}</span>
+            </div>
+          </div>
+          <div class="gov-memo-subject-row">
+            <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">ขออนุญาต${esc(r.leave_type)}</span>
+          </div>
+          <div class="gov-memo-to-row">
+            เรียน &nbsp;&nbsp;&nbsp; ${esc(r.approver_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}
+          </div>
+          <p class="gov-memo-body-p">
+            ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} มีความประสงค์ขออนุญาต${esc(r.leave_type)}
+            ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')}
+            มีกำหนด ${r.day_count} ${esc(r.day_unit)} เนื่องจาก ${esc(r.reason || '—')}
+          </p>
+          <div class="gov-memo-closing">จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต</div>
+          <div class="gov-memo-sign-wrap">
+            <div class="gov-memo-sign-space"></div>
+            <div>(${esc(r.staff_name)})</div>
+            <div>${esc(r.staff_position || '')}</div>
+          </div>
+          <div class="gov-memo-sign-wrap" style="margin-top:26px;">
+            <div><strong>ความเห็นผู้บังคับบัญชา:</strong> ${esc(r.supervisor_opinion || 'เห็นควรอนุมัติ')}</div>
+            <div class="gov-memo-sign-space" style="height:34px;"></div>
+            <div>(${esc(r.supervisor_name || '....................................................')})</div>
+            <div>${esc(r.supervisor_position || '')}</div>
           </div>
         </div>
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>แบบใบ${esc(r.leave_type)}</h1>
-            <h2>เขียนที่ ${esc(data.org.org_name)}</h2>
+        <div class="print-doc gov-official-memo print-page-memo">
+          <div class="gov-title-block" style="margin-bottom:14px;">
+            <div class="line-main" style="font-size:20pt;">แบบใบ${esc(r.leave_type)}</div>
           </div>
-          <p><strong>วันที่:</strong> ${formatThaiDate(r.created_at.slice(0, 10), 'full')}</p>
-          <p><strong>ผู้ลา:</strong> ${esc(r.staff_name)} &nbsp; <strong>ตำแหน่ง:</strong> ${esc(r.staff_position || '—')}</p>
-          <p><strong>ช่วงวันลา:</strong> ${formatThaiDate(r.start_date, 'full')} ถึง ${formatThaiDate(r.end_date, 'full')} (${r.day_count} ${esc(r.day_unit)})</p>
-          <p><strong>วันลาครั้งก่อน:</strong> ${esc(r.last_leave_range || '—')} &nbsp; <strong>ในระหว่างลาติดต่อได้ที่:</strong> ${esc(r.contact_address || '—')} โทร. ${esc(r.contact_phone || '—')}</p>
-          <div class="supervisor-center-block">
-            <strong>คำสั่งผู้อนุญาต:</strong> [ ${r.status === 'อนุมัติ' ? '✓' : ' '} ] อนุญาต &nbsp;&nbsp; [ ${r.status === 'ไม่อนุมัติ' ? '✓' : ' '} ] ไม่อนุญาต ${r.approver_order ? `(${esc(r.approver_order)})` : ''}<br/><br/>
-            ลงชื่อ ............................................................<br/>
-            (${esc(r.approver_name || r.supervisor_name || '....................................................')})<br/>
-            ${esc(r.approver_position || r.supervisor_position || '')}<br/>
-            วันที่ ${r.decision_date ? formatThaiDate(r.decision_date, 'full') : '......./......./.......'}
+          <div style="text-align:right; margin-bottom:4px;">เขียนที่ ${esc(data.org.org_name)}</div>
+          <div style="text-align:right; margin-bottom:14px;">วันที่ ${formatThaiDate(r.created_at.slice(0, 10), 'full')}</div>
+          <div style="margin-bottom:6px;"><strong>เรื่อง</strong> &nbsp; ขอ${esc(r.leave_type)}</div>
+          <div style="margin-bottom:12px;"><strong>เรียน</strong> &nbsp; ${esc(r.approver_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}</div>
+          <p class="gov-memo-body-p">
+            ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} สังกัด${esc(data.org.org_name)}
+            ขอ${esc(r.leave_type)} เนื่องจาก ${esc(r.reason || '—')}
+            ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')}
+            มีกำหนด ${r.day_count} ${esc(r.day_unit)}
+            ${r.last_leave_range ? `ข้าพเจ้าได้${esc(r.leave_type)}ครั้งสุดท้ายตั้งแต่วันที่ ${esc(r.last_leave_range)}` : ''}
+            ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${esc(r.contact_address || '—')} โทร. ${esc(r.contact_phone || '—')}
+          </p>
+          <div class="gov-memo-sign-wrap">
+            <div>ขอแสดงความนับถือ</div>
+            <div class="gov-memo-sign-space" style="height:36px;"></div>
+            <div>(${esc(r.staff_name)})</div>
+            <div>${esc(r.staff_position || '')}</div>
+          </div>
+          <div style="margin-top:28px; border-top:1pt dotted #000; padding-top:12px; text-align:center;">
+            <div><strong>คำสั่งผู้อนุญาต:</strong> &nbsp; [ ${r.status === 'อนุมัติ' ? '✓' : '&nbsp;'} ] อนุญาต &nbsp;&nbsp;&nbsp; [ ${r.status === 'ไม่อนุมัติ' ? '✓' : '&nbsp;'} ] ไม่อนุญาต ${r.approver_order ? `(${esc(r.approver_order)})` : ''}</div>
+            <div class="gov-memo-sign-space" style="height:36px;"></div>
+            <div>(${esc(r.approver_name || r.supervisor_name || '....................................................')})</div>
+            <div>${esc(r.approver_position || r.supervisor_position || '')}</div>
+            <div>วันที่ ${r.decision_date ? formatThaiDate(r.decision_date, 'full') : '......./......./.......'}</div>
           </div>
         </div>
-      `, { landscape: false, title: `ใบ${r.leave_type}-${r.staff_name}` });
+      `, { landscape: false, margin: '18mm 20mm 18mm 28mm', title: `ใบ${r.leave_type}-${r.staff_name}` });
     }));
   }
 
@@ -7898,6 +8122,7 @@ return { renderPayroll, renderLeave };
 })();
 
 const { renderSaraban, renderOrders, renderProcurement, renderSupplies, renderAssets } = (() => {
+
 
 
 // =========================================================================
@@ -7990,12 +8215,12 @@ async function renderSaraban(container, ctx) {
     container.querySelector('#sar-search').addEventListener('click', () => { st.q = container.querySelector('#sar-q').value; load(); });
     container.querySelector('#sar-pdf')?.addEventListener('click', () => {
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>ทะเบียนหนังสือรับ–ส่ง งานสารบรรณ ${st.fiscal_year_be ? `ปีงบประมาณ ${st.fiscal_year_be}` : ''}</h1>
-            <h2>${esc(ctx.system.org_name)}</h2>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">ทะเบียนหนังสือรับ–ส่ง งานสารบรรณ ${st.fiscal_year_be ? `ประจำปีงบประมาณ ${st.fiscal_year_be}` : ''}</div>
+            <div class="line-sub">${esc(ctx.system.org_name)} สังกัด${esc(ctx.system.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th style="width:72px;">ประเภท</th><th style="width:110px;">เลขที่หนังสือ</th><th style="width:85px;">ลงวันที่</th><th>เรื่อง</th><th style="width:155px;">จาก / ถึง</th><th style="width:110px;">ผู้รับผิดชอบ</th><th style="width:78px;">สถานะ</th></tr></thead>
             <tbody>
               ${data.items.length === 0 ? `<tr><td colspan="7" class="center">ไม่มีข้อมูล</td></tr>` : data.items.map(r => `
@@ -8242,11 +8467,12 @@ async function renderOrders(container, ctx) {
     container.querySelector('#ord-search').addEventListener('click', () => { st.q = container.querySelector('#ord-q').value; load(); });
     container.querySelector('#ord-pdf')?.addEventListener('click', () => {
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>ทะเบียนคำสั่ง ${esc(ctx.system.org_name)} ${st.fiscal_year_be ? `ปีงบประมาณ ${st.fiscal_year_be}` : ''}</h1>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">ทะเบียนคำสั่ง ${esc(ctx.system.org_name)} ${st.fiscal_year_be ? `ประจำปีงบประมาณ ${st.fiscal_year_be}` : ''}</div>
+            <div class="line-sub">สังกัด${esc(ctx.system.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th style="width:95px;">ประเภท</th><th style="width:110px;">เลขที่คำสั่ง</th><th style="width:85px;">ลงวันที่</th><th>เรื่อง</th><th style="width:130px;">ผู้เกี่ยวข้อง</th><th style="width:125px;">ผู้ลงนาม</th><th style="width:45px;">รุ่น</th></tr></thead>
             <tbody>
               ${data.items.length === 0 ? `<tr><td colspan="7" class="center">ไม่มีข้อมูล</td></tr>` : data.items.map(r => `
@@ -8417,12 +8643,12 @@ async function renderProcurement(container, ctx) {
     container.querySelector('#pr-pdf-summary')?.addEventListener('click', () => {
       const grand = pRes.items.reduce((s, r) => s + Number(r.total_amount || 0), 0);
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>รายงานสรุปการจัดซื้อ / จัดจ้าง ประจำปีงบประมาณ ${fy}</h1>
-            <h2>${esc(ctx.system.org_name)}</h2>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">รายงานสรุปการจัดซื้อ / จัดจ้าง ประจำปีงบประมาณ ${fy}</div>
+            <div class="line-sub">${esc(ctx.system.org_name)} สังกัด${esc(ctx.system.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th style="width:95px;">เลขเอกสาร</th><th>เรื่อง</th><th style="width:130px;">แหล่งเงิน / หมวด</th><th style="width:130px;">ผู้ขาย/ผู้รับจ้าง</th><th style="width:90px;">ยอดสุทธิ</th><th style="width:110px;">ขั้นตอน e-GP</th><th style="width:78px;">สถานะ</th></tr></thead>
             <tbody>
               ${pRes.items.map(r => `
@@ -8577,28 +8803,51 @@ async function renderProcurement(container, ctx) {
     container.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => {
       const p = pRes.items.find(x => x.id === Number(b.dataset.print));
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>บันทึกข้อความขออนุมัติจัดซื้อ / จัดจ้าง</h1>
-            <h2>${esc(ctx.system.org_name)} (${esc(ctx.system.parent_agency)})</h2>
+        <div class="print-doc gov-official-memo print-page-memo">
+          <div class="gov-memo-head-wrap">
+            <img class="gov-memo-garuda" src="${GARUDA_DATA_URL}" alt="ตราครุฑ" />
+            <div class="gov-memo-main-title">บันทึกข้อความ</div>
           </div>
-          <p><strong>ที่:</strong> ${esc(p.doc_no || '........................')} &nbsp;&nbsp; <strong>ปีงบประมาณ:</strong> ${p.fiscal_year_be}</p>
-          <p><strong>เรื่อง:</strong> ${esc(p.subject)} | <strong>แหล่งเงิน:</strong> ${esc(p.funding_source)} | <strong>หมวดงบ:</strong> ${esc(p.budget_category)}</p>
-          <p><strong>ผู้ขาย/ผู้รับจ้าง:</strong> ${esc(p.vendor_name || '—')} | <strong>เลข e-GP:</strong> ${esc(p.egp_project_no || '—')}</p>
-          <table class="print-table">
+          <div class="gov-memo-meta-row">
+            <span class="gov-memo-meta-label">ส่วนราชการ</span>
+            <span class="gov-memo-meta-val">${esc(ctx.system.org_name)} &nbsp;&nbsp; ${esc(ctx.system.parent_agency)}</span>
+          </div>
+          <div class="gov-memo-meta-split">
+            <div class="gov-memo-meta-half" style="flex:1.05;">
+              <span class="gov-memo-meta-label">ที่</span>
+              <span class="gov-memo-meta-val">${esc(p.doc_no || '........................')}</span>
+            </div>
+            <div class="gov-memo-meta-half" style="flex:1;">
+              <span class="gov-memo-meta-label">วันที่</span>
+              <span class="gov-memo-meta-val">${p.created_at ? formatThaiDate(p.created_at.slice(0, 10), 'full') : formatThaiDate(todayIsoLocal(), 'full')}</span>
+            </div>
+          </div>
+          <div class="gov-memo-subject-row">
+            <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">ขออนุมัติจัดซื้อ / จัดจ้าง ${esc(p.subject)}</span>
+          </div>
+          <div class="gov-memo-to-row">
+            เรียน &nbsp;&nbsp;&nbsp; ผู้อำนวยการ${esc(ctx.system.org_name)}
+          </div>
+          <p class="gov-memo-body-p">
+            ด้วย${esc(ctx.system.org_name)} มีความประสงค์ขออนุมัติจัดซื้อ/จัดจ้าง ประจำปีงบประมาณ ${p.fiscal_year_be}
+            จากแหล่งเงิน ${esc(p.funding_source || '—')} หมวดงบ ${esc(p.budget_category || '—')}
+            ผู้ขาย/ผู้รับจ้าง ${esc(p.vendor_name || '—')} ${p.egp_project_no ? `(เลขโครงการ e-GP: ${esc(p.egp_project_no)})` : ''} ดังรายละเอียดต่อไปนี้
+          </p>
+          <table class="gov-table" style="margin-top:8px; font-size:13pt;">
             <thead><tr><th style="width:45px;">ลำดับ</th><th>รายการ</th><th style="width:65px;">จำนวน</th><th style="width:65px;">หน่วย</th><th style="width:90px;">ราคา/หน่วย</th><th style="width:95px;">รวม (บาท)</th></tr></thead>
             <tbody>
               ${p.lines.map((l, idx) => `<tr><td class="center">${idx + 1}</td><td>${esc(l.item_name)}</td><td class="num">${l.quantity}</td><td class="center">${esc(l.unit)}</td><td class="num">${formatMoney(l.unit_price)}</td><td class="num">${formatMoney(l.line_total)}</td></tr>`).join('')}
               <tr><td colspan="5" class="num"><strong>รวมสุทธิ (หลังส่วนลด ${formatMoney(p.discount_amount)} + VAT ${p.vat_rate}% ${formatMoney(p.vat_amount)})</strong></td><td class="num"><strong>${formatMoney(p.total_amount)}</strong></td></tr>
             </tbody>
           </table>
-          <div class="signature-block supervisor-center-block">
-            ลงชื่อ ............................................................<br/>
-            (${esc(p.signer_name || '....................................................')})<br/>
-            ${esc(p.signer_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล')}
+          <div class="gov-memo-closing">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</div>
+          <div class="gov-memo-sign-wrap">
+            <div class="gov-memo-sign-space"></div>
+            <div>(${esc(p.signer_name || '....................................................')})</div>
+            <div>${esc(p.signer_position || `ผู้อำนวยการ${ctx.system.org_name}`)}</div>
           </div>
         </div>
-      `);
+      `, { landscape: false, margin: '18mm 20mm 18mm 28mm', title: `ขออนุมัติจัดซื้อจัดจ้าง-${p.doc_no || p.id}` });
     }));
   }
   await load();
@@ -8683,12 +8932,12 @@ async function renderSupplies(container, ctx) {
     container.querySelector('#sup-pdf')?.addEventListener('click', () => {
       const grand = repRes.items.reduce((s, r) => s + Number(r.total_value || 0), 0);
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>รายงานวัสดุคงคลัง (${mode === 'monthly' ? `ประจำงวด ${periodYm}` : `ปีงบประมาณ ${fy}`})${catFilter ? ` • ${esc(catFilter)}` : ''}</h1>
-            <h2>${esc(ctx.system.org_name)}</h2>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">รายงานวัสดุคงคลัง (${mode === 'monthly' ? `ประจำงวด ${periodYm}` : `ปีงบประมาณ ${fy}`})${catFilter ? ` • ${esc(catFilter)}` : ''}</div>
+            <div class="line-sub">${esc(ctx.system.org_name)} สังกัด${esc(ctx.system.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th style="width:72px;">รหัส</th><th>ชื่อวัสดุ</th><th style="width:115px;">หมวด</th><th style="width:55px;">หน่วย</th><th style="width:62px;">ยกมา</th><th style="width:62px;">รับเข้า</th><th style="width:62px;">จ่ายออก</th><th style="width:62px;">คงเหลือ</th><th style="width:88px;">มูลค่า (บาท)</th></tr></thead>
             <tbody>
               ${repRes.items.map(r => `
@@ -8927,12 +9176,12 @@ async function renderAssets(container, ctx) {
     }));
     container.querySelector('#ast-print').addEventListener('click', () => {
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center">
-            <h1>ทะเบียนครุภัณฑ์ (${st.mode === 'disposed' ? 'รายการจำหน่าย' : 'คงอยู่'}) ปีงบประมาณ ${st.fiscal_year_be || 'ทั้งหมด'}</h1>
-            <h2>${esc(ctx.system.org_name)}</h2>
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">ทะเบียนครุภัณฑ์ (${st.mode === 'disposed' ? 'รายการจำหน่าย' : 'คงอยู่'}) ปีงบประมาณ ${st.fiscal_year_be || 'ทั้งหมด'}</div>
+            <div class="line-sub">${esc(ctx.system.org_name)} สังกัด${esc(ctx.system.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}</div>
           </div>
-          <table class="print-table">
+          <table class="gov-table">
             <thead><tr><th>รหัส</th><th>รายการ</th><th>หมวด</th><th>วันที่ได้มา</th><th>ราคา</th><th>ผู้รับผิดชอบ</th><th>สภาพ</th></tr></thead>
             <tbody>
               ${data.items.map(r => `<tr><td>${esc(r.asset_code)}</td><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td class="center">${formatThaiDate(r.acquired_date)}</td><td class="num">${formatMoney(r.price)}</td><td>${esc(r.custodian)}</td><td class="center">${esc(r.condition_status)}</td></tr>`).join('')}
@@ -10270,10 +10519,13 @@ async function renderPharmacy(container, ctx) {
       });
       slot.querySelector('#sc-print')?.addEventListener('click', () => {
         triggerPrintHtml(`
-          <div class="print-doc">
-            <div class="print-header-center"><h1>บัญชีควบคุมเวชภัณฑ์ (รบ. 301 / Stock Card)</h1><h2>${esc(cardData.org.org_name)}</h2></div>
-            <p><strong>ชื่อรายการ:</strong> ${esc(cardData.item.name)} ${esc(cardData.item.strength_size)} (${esc(cardData.item.item_code)} • ${esc(cardData.item.category)}) | <strong>หน่วย:</strong> ${esc(cardData.item.base_unit)} | <strong>ที่เก็บ:</strong> ${esc(cardData.item.storage_location || '—')}</p>
-            <table class="print-table">
+          <div class="print-doc gov-form print-page-landscape">
+            <div class="gov-title-block">
+              <div class="line-main">บัญชีควบคุมเวชภัณฑ์ (รบ. 301 / Stock Card)</div>
+              <div class="line-sub">${esc(cardData.org.org_name)}</div>
+            </div>
+            <p style="margin:6px 0; font-size:12.5pt;"><strong>ชื่อรายการ:</strong> ${esc(cardData.item.name)} ${esc(cardData.item.strength_size)} (${esc(cardData.item.item_code)} • ${esc(cardData.item.category)}) | <strong>หน่วย:</strong> ${esc(cardData.item.base_unit)} | <strong>ที่เก็บ:</strong> ${esc(cardData.item.storage_location || '—')}</p>
+            <table class="gov-table">
               <thead><tr><th>วันที่</th><th>เลขที่</th><th>รับจาก/จ่ายให้</th><th>Lot/หมดอายุ</th><th>รับ</th><th>จ่าย</th><th>คงเหลือ</th><th>ต้นทุน</th><th>ผู้ทำรายการ</th></tr></thead>
               <tbody>
                 ${cardData.rows.map(r => `<tr><td class="center">${formatThaiDate(r.movement_date)}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.counterparty || '')}</td><td>${esc(r.lot_no || '')} ${r.exp_date ? formatThaiDate(r.exp_date) : ''}</td><td class="num">${r.qty_in || ''}</td><td class="num">${r.qty_out || ''}</td><td class="num">${r.balance_after ?? ''}</td><td class="num">${esc(r.cost_label)}</td><td>@${esc(r.actor_username)}</td></tr>`).join('')}
@@ -10766,9 +11018,12 @@ async function renderAudit(container) {
     container.querySelector('#aud-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
     container.querySelector('#aud-pdf')?.addEventListener('click', () => {
       triggerPrintHtml(`
-        <div class="print-doc">
-          <div class="print-header-center"><h1>รายงานประวัติการดำเนินงาน (Audit Log)</h1></div>
-          <table class="print-table">
+        <div class="print-doc gov-form print-page-landscape">
+          <div class="gov-title-block">
+            <div class="line-main">รายงานประวัติการดำเนินงาน (Audit Log)</div>
+            <div class="line-sub">${esc(ctx.system?.org_name || 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}</div>
+          </div>
+          <table class="gov-table">
             <thead><tr><th style="width:110px;">วัน–เวลา</th><th style="width:75px;">Username</th><th style="width:115px;">โมดูล</th><th style="width:72px;">กิจกรรม</th><th style="width:95px;">เลขเอกสาร</th><th>รายละเอียด</th></tr></thead>
             <tbody>
               ${data.items.map(r => `<tr><td>${formatThaiDateTime(r.created_at)}</td><td>@${esc(r.actor_username)}</td><td>${esc(MODULE_LABELS[r.module] || r.module)}</td><td>${esc(r.action)}</td><td>${esc(r.doc_no || '—')}</td><td>${esc(r.summary)}</td></tr>`).join('')}
