@@ -4639,53 +4639,133 @@ function exportLeaveFormDocx(r, org) {
   const doc = new DocxDocument();
   const orgTitle = cleanOrgTitle(org?.org_name);
   const parentAgency = org?.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย';
-  const createdDate = formatThaiDate((r.created_at || todayIsoLocal()).slice(0, 10), 'full');
+  const orgAddr = org?.address || 'อำเภอปากชม จังหวัดเลย';
+  const toThaiDigits = (v) => String(v ?? '').replace(/\d/g, d => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
+  const splitThaiDate = (iso) => {
+    const s = String(iso || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return { day: '......', month: '................', year: '........', full: '......./......./.......' };
+    const yBe = toThaiDigits(Number(s.slice(0, 4)) + 543);
+    const mName = THAI_MONTHS_FULL[Number(s.slice(5, 7)) - 1] || '';
+    const d = toThaiDigits(Number(s.slice(8, 10)));
+    return { day: d, month: mName, year: yBe, full: `${d} ${mName} ${yBe}` };
+  };
+  const cDate = splitThaiDate((r.created_at || todayIsoLocal()).slice(0, 10));
+  const sDate = splitThaiDate(r.start_date);
+  const eDate = splitThaiDate(r.end_date);
+  const dDate = r.decision_date ? splitThaiDate(r.decision_date) : null;
+  const isVacation = r.leave_type === 'ลาพักผ่อน';
+  const leaveTopic = isVacation ? 'ลาพักผ่อนประจำปี' : r.leave_type;
+  const memoTo = r.memo_to || `ผู้อำนวยการกองสาธารณสุข ${parentAgency}`;
+  const formTo = r.approver_position || `ผู้อำนวยการ${orgTitle}`;
+  const docNoShow = toThaiDigits(r.doc_no || 'ลย ๕๑๐๐๖.๓๔/');
+  const stats = r.leave_stats || {
+    sick: { before: 0, current: r.leave_type === 'ลาป่วย' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลาป่วย' ? Number(r.day_count || 0) : 0 },
+    personal: { before: 0, current: r.leave_type === 'ลากิจส่วนตัว' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลากิจส่วนตัว' ? Number(r.day_count || 0) : 0 },
+    maternity: { before: 0, current: r.leave_type === 'ลาคลอดบุตร' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลาคลอดบุตร' ? Number(r.day_count || 0) : 0 },
+    vacation: { carried_over: 0, annual_entitled: 10, total_entitled: 10, before: 0, current: isVacation ? Number(r.day_count || 0) : 0, total: isVacation ? Number(r.day_count || 0) : 0 }
+  };
+  const chk = (v) => (v ? '☑' : '☐');
+  const numT = (n) => (Number(n) > 0 ? toThaiDigits(n) : '๐');
 
-  // Page 1: Official Memo (ตราครุฑ + บันทึกข้อความขออนุญาตลา)
+  // Page 1: บันทึกข้อความปะหน้าขอส่งใบลา
   const sec1 = doc.addSection({ landscape: false });
   appendOfficialMemoHeader(doc, sec1, {
-    orgLine: `${orgTitle}   ${parentAgency}`,
-    docNo: r.doc_no || '........................',
-    dateText: createdDate,
-    subject: `ขออนุญาต${r.leave_type}`,
-    memoTo: r.approver_position || `ผู้อำนวยการ${orgTitle}`
+    orgLine: `${orgTitle} สังกัด${parentAgency}`,
+    docNo: docNoShow,
+    dateText: `${cDate.day} ${cDate.month} ${cDate.year}`,
+    subject: `ขอส่งใบ${leaveTopic}`,
+    memoTo
   });
   sec1.blocks.push(DocxDocument.pXml(
-    DocxDocument.runXml(`ข้าพเจ้า ${r.staff_name} ตำแหน่ง ${r.staff_position || '—'} มีความประสงค์ขออนุญาต${r.leave_type} ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')} มีกำหนด ${r.day_count} ${r.day_unit} เนื่องจาก ${r.reason || '—'}`, { sizePt: 16 }),
-    { align: 'left', firstLine: 1418, spaceBefore: 40, spaceAfter: 100, line: 270 }
+    DocxDocument.runXml('ต้นเรื่อง', { sizePt: 16, bold: true }),
+    { firstLine: 1418, spaceBefore: 80, spaceAfter: 20 }
   ));
   sec1.blocks.push(DocxDocument.pXml(
-    DocxDocument.runXml('จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต', { sizePt: 16 }),
-    { firstLine: 720, spaceBefore: 40, spaceAfter: 80 }
+    DocxDocument.runXml(`ด้วย ข้าพเจ้า ${r.staff_name} ตำแหน่ง ${r.staff_position || '—'} ปฏิบัติราชการที่ ${orgTitle} ${orgAddr} สังกัด ${parentAgency} มีความประสงค์ขอ${leaveTopic} ตามหลักเกณฑ์และเงื่อนไขเกี่ยวกับการลาของข้าราชการองค์การบริหารส่วนจังหวัด(เพิ่มเติม) ลงวันที่ ๖ พฤศจิกายน ๒๕๔๕ ส่วนที่ ๕`, { sizePt: 16 }),
+    { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 270 }
   ));
-  appendMemoSignature(doc, sec1, { signerName: r.staff_name, signerPos: r.staff_position || '', spaceBefore: 360 });
-  appendMemoSignature(doc, sec1, {
-    labelPrefix: `ความเห็นผู้บังคับบัญชา: ${r.supervisor_opinion || 'เห็นควรอนุมัติ'}`,
-    signerName: r.supervisor_name || '',
-    signerPos: r.supervisor_position || '',
-    spaceBefore: 320
-  });
+  sec1.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml('ข้อเท็จจริง', { sizePt: 16, bold: true }),
+    { firstLine: 1418, spaceBefore: 40, spaceAfter: 20 }
+  ));
+  sec1.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml(`เพื่อให้ถูกต้องตามระเบียบการลา ของข้าราชการ${parentAgency} ข้าพเจ้าขอส่งเอกสารใบ${leaveTopic} ระหว่างวันที่ ${sDate.full} ถึง วันที่ ${eDate.full} รวม ${toThaiDigits(r.day_count)} วัน`, { sizePt: 16 }),
+    { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 270 }
+  ));
+  sec1.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml('ข้อพิจารณา/ข้อเสนอ', { sizePt: 16, bold: true }),
+    { firstLine: 1418, spaceBefore: 40, spaceAfter: 20 }
+  ));
+  sec1.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml(`ในการ${leaveTopic}ครั้งนี้ ไม่ส่งผลกระทบต่อหน่วยงานไม่เกิดความเสียหายต่อทางราชการและประชาชนในพื้นที่รับผิดชอบแต่อย่างใด`, { sizePt: 16 }),
+    { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 270 }
+  ));
+  sec1.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml('จึงเรียนมาเพื่อโปรดทราบและพิจารณา', { sizePt: 16 }),
+    { firstLine: 1418, spaceBefore: 40, spaceAfter: 180 }
+  ));
+  appendMemoSignature(doc, sec1, { signerName: r.staff_name, signerPos: r.staff_position || '', spaceBefore: 420 });
 
-  // Page 2: แบบใบลา
+  // Page 2: แบบใบลาพักผ่อน หรือ แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว
   const sec2 = doc.addSection({ landscape: false });
-  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`แบบใบ${r.leave_type}`, { sizePt: 20, bold: true }), { align: 'center', spaceBefore: 0, spaceAfter: 140 }));
-  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`เขียนที่ ${orgTitle}`, { sizePt: 16 }), { align: 'right', spaceBefore: 0, spaceAfter: 20 }));
-  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`วันที่ ${createdDate}`, { sizePt: 16 }), { align: 'right', spaceBefore: 0, spaceAfter: 140 }));
-  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml('เรื่อง  ', { sizePt: 16, bold: true }) + DocxDocument.runXml(`ขอ${r.leave_type}`, { sizePt: 16 }), { spaceAfter: 40 }));
-  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml('เรียน  ', { sizePt: 16, bold: true }) + DocxDocument.runXml(r.approver_position || `ผู้อำนวยการ${orgTitle}`, { sizePt: 16 }), { spaceAfter: 120 }));
+  const formTitle = isVacation ? 'แบบใบลาพักผ่อน' : 'แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว';
   sec2.blocks.push(DocxDocument.pXml(
-    DocxDocument.runXml(`ข้าพเจ้า ${r.staff_name} ตำแหน่ง ${r.staff_position || '—'} สังกัด${orgTitle} ขอ${r.leave_type} เนื่องจาก ${r.reason || '—'} ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')} มีกำหนด ${r.day_count} ${r.day_unit}${r.last_leave_range ? ` ข้าพเจ้าได้${r.leave_type}ครั้งสุดท้ายตั้งแต่วันที่ ${r.last_leave_range}` : ''} ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${r.contact_address || '—'} โทร. ${r.contact_phone || '—'}`, { sizePt: 16 }),
-    { align: 'left', firstLine: 1418, spaceBefore: 40, spaceAfter: 120, line: 270 }
+    DocxDocument.runXml(formTitle, { sizePt: 16, bold: true, underline: isVacation }),
+    { align: 'center', spaceBefore: 0, spaceAfter: 80 }
   ));
-  appendMemoSignature(doc, sec2, { labelPrefix: 'ขอแสดงความนับถือ', signerName: r.staff_name, signerPos: r.staff_position || '', spaceBefore: 360 });
+  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`(เขียนที่) ${orgTitle}`, { sizePt: 15 }), { align: 'right', spaceBefore: 0, spaceAfter: 10 }));
+  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`วันที่ ${cDate.day} เดือน ${cDate.month} พ.ศ. ${cDate.year}`, { sizePt: 15 }), { align: 'right', spaceBefore: 0, spaceAfter: 80 }));
+  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`เรื่อง  ขอ${r.leave_type}`, { sizePt: 15 }), { spaceAfter: 20 }));
+  sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`เรียน  ${formTo}`, { sizePt: 15 }), { spaceAfter: 60 }));
   sec2.blocks.push(DocxDocument.pXml(
-    DocxDocument.runXml(`คำสั่งผู้อนุญาต:   [ ${r.status === 'อนุมัติ' ? '✓' : ' '} ] อนุญาต     [ ${r.status === 'ไม่อนุมัติ' ? '✓' : ' '} ] ไม่อนุมัติ${r.approver_order ? ` (${r.approver_order})` : ''}`, { sizePt: 16, bold: true }),
-    { align: 'center', spaceBefore: 320, spaceAfter: 60 }
+    DocxDocument.runXml(`ข้าพเจ้า ${r.staff_name} ตำแหน่ง ${r.staff_position || '—'}`, { sizePt: 15 }),
+    { firstLine: 1134, spaceAfter: 20, line: 250 }
   ));
   sec2.blocks.push(DocxDocument.pXml(
-    DocxDocument.runXml(`(${r.approver_name || r.supervisor_name || '....................................................'})\n${r.approver_position || r.supervisor_position || ''}\nวันที่ ${r.decision_date ? formatThaiDate(r.decision_date, 'full') : '......./......./.......'}`, { sizePt: 16 }),
-    { align: 'center', spaceBefore: 320, spaceAfter: 0, line: 260 }
+    DocxDocument.runXml(`ระดับ ${r.staff_level || '....................'} สังกัด ${orgTitle} ${parentAgency}`, { sizePt: 15 }),
+    { spaceAfter: 40, line: 250 }
   ));
+
+  if (isVacation) {
+    sec2.blocks.push(DocxDocument.pXml(
+      DocxDocument.runXml(`มีวันลาพักผ่อนสะสม ${toThaiDigits(stats.vacation.carried_over)} วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ${toThaiDigits(stats.vacation.annual_entitled)} วันทำการ รวมเป็น ${toThaiDigits(stats.vacation.total_entitled)} วันทำการ\nขอลาพักผ่อนตั้งแต่วันที่ ${sDate.day} เดือน ${sDate.month} พ.ศ. ${sDate.year} ถึงวันที่ ${eDate.day} เดือน ${eDate.month} พ.ศ. ${eDate.year}\nมีกำหนด ${toThaiDigits(r.day_count)} วัน ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${r.contact_address || '—'}\nหมายเลขโทรศัพท์ ${toThaiDigits(r.contact_phone || '—')}`, { sizePt: 15 }),
+      { spaceAfter: 100, line: 250 }
+    ));
+  } else {
+    sec2.blocks.push(DocxDocument.pXml(
+      DocxDocument.runXml(`        ${chk(r.leave_type === 'ลาป่วย')} ป่วย\nขอลา   ${chk(r.leave_type === 'ลากิจส่วนตัว')} กิจส่วนตัว   เนื่องจาก ${r.reason || '—'}\n        ${chk(r.leave_type === 'ลาคลอดบุตร')} คลอดบุตร`, { sizePt: 15 }),
+      { spaceAfter: 40, line: 240 }
+    ));
+    sec2.blocks.push(DocxDocument.pXml(
+      DocxDocument.runXml(`ตั้งแต่วันที่ ${sDate.day} เดือน ${sDate.month} พ.ศ. ${sDate.year} ถึงวันที่ ${eDate.day} เดือน ${eDate.month} พ.ศ. ${eDate.year} มีกำหนด ${toThaiDigits(r.day_count)} วัน\nข้าพเจ้าได้ลา ☐ ป่วย ☐ กิจส่วนตัว ☐ คลอดบุตรครั้งสุดท้ายตั้งแต่วันที่ ........ เดือน ............. พ.ศ. ........\nถึงวันที่ ........ เดือน ............. พ.ศ. ........ มีกำหนด ...... วัน ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${r.contact_address || '—'}\nหมายเลขโทรศัพท์ ${toThaiDigits(r.contact_phone || '—')}`, { sizePt: 15 }),
+      { spaceAfter: 100, line: 250 }
+    ));
+  }
+
+  sec2.blocks.push(DocxDocument.pXml(
+    DocxDocument.runXml(`(ลงชื่อ)...................................................\n(${r.staff_name})`, { sizePt: 15 }),
+    { align: 'center', left: 4400, spaceBefore: 100, spaceAfter: 140, line: 240 }
+  ));
+
+  // Bottom 2-column area (Left: Stats + Verifier, Right: Supervisor Opinion + Approver Order)
+  const verifierText = `(ลงชื่อ).......................................ผู้ตรวจสอบ\n      (${r.verifier_name || '......................................'})\n(ตำแหน่ง) ${r.verifier_position || '.......................................'}\n     วันที่ ${cDate.day}/${cDate.month}/${cDate.year}`;
+  const dStr = dDate ? `${dDate.day}/${dDate.month}/${dDate.year}` : '......../........../........';
+  const rightText = `ความเห็นผู้บังคับบัญชา\n${r.supervisor_opinion || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}\n\nคำสั่ง   ${chk(r.status === 'อนุมัติ')} อนุญาต    ${chk(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต\n${r.approver_order || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.approver_name || r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.approver_position || r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}`;
+
+  const statsTableWord = isVacation
+    ? `สถิติการลาในปีงบประมาณนี้\n| ลามาแล้ว: ${numT(stats.vacation.before)} วัน | ลาครั้งนี้: ${numT(stats.vacation.current)} วัน | รวมเป็น: ${numT(stats.vacation.total)} วัน |`
+    : `สถิติการลาในปีงบประมาณนี้\n- ป่วย: แล้ว ${numT(stats.sick.before)} / ครั้งนี้ ${numT(stats.sick.current)} / รวม ${numT(stats.sick.total)} วันทำการ\n- กิจส่วนตัว: แล้ว ${numT(stats.personal.before)} / ครั้งนี้ ${numT(stats.personal.current)} / รวม ${numT(stats.personal.total)} วันทำการ\n- คลอดบุตร: แล้ว ${Number(stats.maternity.before) > 0 ? toThaiDigits(stats.maternity.before) : '—'} / ครั้งนี้ ${Number(stats.maternity.current) > 0 ? toThaiDigits(stats.maternity.current) : '—'} / รวม ${Number(stats.maternity.total) > 0 ? toThaiDigits(stats.maternity.total) : '—'}`;
+
+  sec2.blocks.push(DocxDocument.tableXml({
+    borders: 'none',
+    colWidthsTwips: [4700, 4650],
+    rows: [{
+      cells: [
+        { text: `${statsTableWord}\n\n${verifierText}`, sizePt: 13.5, align: 'left', vAlign: 'top' },
+        { text: rightText, sizePt: 13.5, align: 'left', vAlign: 'top' }
+      ]
+    }]
+  }));
 
   const filename = `ใบ${r.leave_type}-${r.staff_name}.docx`;
   triggerUint8Download(doc.toUint8Array(), filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
@@ -6950,6 +7030,39 @@ async function apiRequest(method, url, body = null) {
     if (statusF) requests = requests.filter(r => r.status === statusF);
     if (q) requests = requests.filter(r => (r.staff_name || '').toLowerCase().includes(q) || (r.doc_no || '').toLowerCase().includes(q) || (r.leave_type || '').toLowerCase().includes(q));
     const approved = allInFy.filter(r => r.status === 'อนุมัติ');
+    const entMap = new Map(dbState.leaveEntitlements.filter(e => Number(e.fiscal_year_be) === fy).map(e => [`${e.staff_id}|${e.leave_type}`, e]));
+    const requestsWithStats = requests.map(r => {
+      const priorApproved = approved.filter(a => a.staff_id === r.staff_id && a.id !== r.id);
+      const sumType = (t) => priorApproved.filter(a => a.leave_type === t).reduce((s, a) => s + Number(a.day_count || 0), 0);
+      const curDays = Number(r.day_count || 0);
+      const vacEnt = entMap.get(`${r.staff_id}|ลาพักผ่อน`);
+      const carried = vacEnt ? Number(vacEnt.carried_over_days || 0) : 0;
+      const annual = vacEnt ? Number(vacEnt.entitled_days || 10) : 10;
+      const vacBefore = sumType('ลาพักผ่อน') + (vacEnt ? Number(vacEnt.pre_system_used_days || 0) : 0);
+      const sickBefore = sumType('ลาป่วย');
+      const persBefore = sumType('ลากิจส่วนตัว');
+      const matBefore = sumType('ลาคลอดบุตร');
+      const isSick = r.leave_type === 'ลาป่วย';
+      const isPers = r.leave_type === 'ลากิจส่วนตัว';
+      const isMat = r.leave_type === 'ลาคลอดบุตร';
+      const isVac = r.leave_type === 'ลาพักผ่อน';
+      return {
+        ...r,
+        leave_stats: {
+          sick: { before: sickBefore, current: isSick ? curDays : 0, total: sickBefore + (isSick ? curDays : 0) },
+          personal: { before: persBefore, current: isPers ? curDays : 0, total: persBefore + (isPers ? curDays : 0) },
+          maternity: { before: matBefore, current: isMat ? curDays : 0, total: matBefore + (isMat ? curDays : 0) },
+          vacation: {
+            carried_over: carried,
+            annual_entitled: annual,
+            total_entitled: carried + annual,
+            before: vacBefore,
+            current: isVac ? curDays : 0,
+            total: vacBefore + (isVac ? curDays : 0)
+          }
+        }
+      };
+    });
     const staffSummary = dbState.staff.filter(s => s.active).map(st => {
       const my = approved.filter(r => r.staff_id === st.id);
       const sick = my.filter(r => r.leave_type === 'ลาป่วย').reduce((s, r) => s + Number(r.day_count || 0), 0);
@@ -6966,7 +7079,15 @@ async function apiRequest(method, url, body = null) {
       };
     });
     const leaveSigner = dbState.formSigners.find(s => s.form_key === 'leave') || {};
-    return { fiscal_year_be: fy, status_counts: statusCounts, requests, staff_summary: staffSummary, org: structuredClone(dbState.org), signer_default: { supervisor_name: leaveSigner.supervisor_name || '', supervisor_position: leaveSigner.supervisor_position || '', default_opinion: 'เห็นควรอนุมัติ' } };
+    return {
+      fiscal_year_be: fy, status_counts: statusCounts, requests: requestsWithStats, staff_summary: staffSummary, org: structuredClone(dbState.org),
+      signer_default: {
+        verifier_name: leaveSigner.verifier_name || '', verifier_position: leaveSigner.verifier_position || '',
+        supervisor_name: leaveSigner.supervisor_name || '', supervisor_position: leaveSigner.supervisor_position || '',
+        approver_name: leaveSigner.approver_name || '', approver_position: leaveSigner.approver_position || '',
+        default_opinion: 'เห็นควรอนุมัติ'
+      }
+    };
   }
   if (method === 'POST' && pathname === '/api/leave/calculate-days') {
     const start = new Date(`${b.start_date}T00:00:00Z`);
@@ -6994,14 +7115,18 @@ async function apiRequest(method, url, body = null) {
     const leaveSigner = dbState.formSigners.find(s => s.form_key === 'leave') || {};
     const docNo = b.issue_saraban_number ? issueDocNumber('saraban_out', fy) : issueDocNumber('leave', fy);
     const item = {
-      id: nextId('leaveReq'), doc_no: docNo, staff_id: stf.id, staff_name: stf.full_name, staff_position: stf.position || '', position: stf.position || '',
+      id: nextId('leaveReq'),
+      doc_no: b.doc_no || docNo, staff_id: stf.id, staff_name: stf.full_name, staff_position: stf.position || '', position: stf.position || '',
+      staff_level: b.staff_level || '', memo_to: b.memo_to || '',
       leave_type: b.leave_type || 'ลาป่วย', start_date: b.start_date || today, end_date: b.end_date || today,
       day_count: Number(b.day_count || 1), day_unit: b.day_unit || (b.leave_type === 'ลาคลอดบุตร' ? 'วันปฏิทิน' : 'วันทำการ'),
       fiscal_year_be: fy, reason: b.reason || '',
       contact_address: b.contact_address || '', contact_phone: b.contact_phone || b.contact_info || '', contact_info: b.contact_phone || b.contact_info || '',
+      last_leave_range: b.last_leave_range || '', last_leave_days: b.last_leave_days || '',
+      verifier_name: b.verifier_name || leaveSigner.verifier_name || '', verifier_position: b.verifier_position || leaveSigner.verifier_position || '',
       supervisor_name: b.supervisor_name || leaveSigner.supervisor_name || '', supervisor_position: b.supervisor_position || leaveSigner.supervisor_position || '',
       supervisor_opinion: b.supervisor_opinion || 'เห็นควรอนุมัติ',
-      approver_name: leaveSigner.approver_name || b.supervisor_name || '', approver_position: leaveSigner.approver_position || b.supervisor_position || '',
+      approver_name: b.approver_name || leaveSigner.approver_name || b.supervisor_name || '', approver_position: b.approver_position || leaveSigner.approver_position || b.supervisor_position || '',
       status: b.status || 'รออนุมัติ', actor_username: currentActor(), created_at: now, updated_at: now
     };
     dbState.leaveRequests.unshift(item);
@@ -10887,6 +11012,7 @@ async function renderLeave(container, ctx) {
                       ${canApprove && r.status === 'รออนุมัติ' ? `<button class="btn btn-success btn-sm" data-decide="${r.id}">พิจารณา</button>` : ''}
                       <button class="btn btn-word btn-sm" data-docx-lv="${r.id}">📘 Word ใบลา</button>
                       <button class="btn btn-pdf btn-sm" data-print-lv="${r.id}">📄 PDF ใบลา</button>
+                      <button class="btn btn-preview btn-sm" data-prev-lv="${r.id}" title="ดูตัวอย่างกระดาษ A4 ก่อนพิมพ์">👁️</button>
                     </div>
                   </td>
                 </tr>
@@ -11060,8 +11186,12 @@ async function renderLeave(container, ctx) {
             <div class="field"><label>จำนวนวัน (คำนวณอัตโนมัติ/ตรวจแก้ได้)</label><input name="day_count" id="lvf-days" type="number" step="0.5" value="1" required /></div>
             <div class="field"><label>หน่วยวันลา</label><input name="day_unit" id="lvf-unit" value="วันทำการ" readonly /></div>
             <div class="field" style="grid-column: 1 / -1;"><label>เหตุผลการลา</label><input name="reason" placeholder="ระบุเหตุผล" /></div>
+            <div class="field"><label>ระดับตำแหน่ง (ถ้ามี)</label><input name="staff_level" placeholder="เช่น ชำนาญการ / ปฏิบัติการ" /></div>
+            <div class="field"><label>เรียนในบันทึกส่งใบลา (ปะหน้า)</label><input name="memo_to" value="ผู้อำนวยการกองสาธารณสุข ${esc(data.org.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย')}" /></div>
             <div class="field"><label>ที่อยู่ที่ติดต่อได้</label><input name="contact_address" /></div>
             <div class="field"><label>โทรศัพท์ติดต่อ</label><input name="contact_phone" /></div>
+            <div class="field"><label>ผู้ตรวจสอบ (สถิติวันลา)</label><input name="verifier_name" value="${esc(def.verifier_name || '')}" /></div>
+            <div class="field"><label>ตำแหน่งผู้ตรวจสอบ</label><input name="verifier_position" value="${esc(def.verifier_position || '')}" /></div>
             <div class="field"><label>ผู้บังคับบัญชา (แก้เป็นรายฉบับได้)</label><input name="supervisor_name" value="${esc(def.supervisor_name || '')}" /></div>
             <div class="field"><label>ตำแหน่งผู้บังคับบัญชา</label><input name="supervisor_position" value="${esc(def.supervisor_position || '')}" /></div>
             <div class="field"><label>ความเห็นผู้บังคับบัญชา (ค่าเริ่มต้น)</label><input name="supervisor_opinion" value="${esc(def.default_opinion || 'เห็นควรอนุมัติ')}" /></div>
@@ -11158,90 +11288,241 @@ async function renderLeave(container, ctx) {
       });
     }));
 
-    container.querySelectorAll('[data-docx-lv]').forEach(btn => btn.addEventListener('click', () => {
-      const r = data.requests.find(x => x.id === Number(btn.dataset.docxLv));
-      if (!r) return;
-      exportLeaveFormDocx(r, data.org);
-      showToast('ส่งออกไฟล์ Word ใบลา (.docx) เรียบร้อยแล้ว', 'success');
-    }));
+    const toThaiDigits = (v) => String(v ?? '').replace(/\d/g, d => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
+    const splitThaiDate = (iso) => {
+      const s = String(iso || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return { day: '......', month: '................', year: '........', full: '......./......./.......' };
+      const yBe = toThaiDigits(Number(s.slice(0, 4)) + 543);
+      const mName = THAI_MONTHS_FULL[Number(s.slice(5, 7)) - 1] || '';
+      const d = toThaiDigits(Number(s.slice(8, 10)));
+      return { day: d, month: mName, year: yBe, full: `${d} ${mName} ${yBe}` };
+    };
+    const buildLeavePrintHtml = (r) => {
+      const orgName = data.org?.org_name || 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย';
+      const parentAgency = data.org?.parent_agency || 'องค์การบริหารส่วนจังหวัดเลย';
+      const orgAddr = data.org?.address || 'อำเภอปากชม จังหวัดเลย';
+      const cDate = splitThaiDate((r.created_at || todayIsoLocal()).slice(0, 10));
+      const sDate = splitThaiDate(r.start_date);
+      const eDate = splitThaiDate(r.end_date);
+      const dDate = r.decision_date ? splitThaiDate(r.decision_date) : null;
+      const isVacation = r.leave_type === 'ลาพักผ่อน';
+      const leaveTopic = isVacation ? 'ลาพักผ่อนประจำปี' : r.leave_type;
+      const memoTo = r.memo_to || `ผู้อำนวยการกองสาธารณสุข ${parentAgency}`;
+      const formTo = r.approver_position || `ผู้อำนวยการ${orgName}`;
+      const docNoShow = toThaiDigits(r.doc_no || 'ลย ๕๑๐๐๖.๓๔/');
+      const stats = r.leave_stats || {
+        sick: { before: 0, current: r.leave_type === 'ลาป่วย' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลาป่วย' ? Number(r.day_count || 0) : 0 },
+        personal: { before: 0, current: r.leave_type === 'ลากิจส่วนตัว' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลากิจส่วนตัว' ? Number(r.day_count || 0) : 0 },
+        maternity: { before: 0, current: r.leave_type === 'ลาคลอดบุตร' ? Number(r.day_count || 0) : 0, total: r.leave_type === 'ลาคลอดบุตร' ? Number(r.day_count || 0) : 0 },
+        vacation: { carried_over: 0, annual_entitled: 10, total_entitled: 10, before: 0, current: isVacation ? Number(r.day_count || 0) : 0, total: isVacation ? Number(r.day_count || 0) : 0 }
+      };
+      const box = (checked) => `<span style="display:inline-block;width:12px;height:12px;border:0.9pt solid #000;text-align:center;line-height:11px;font-size:10pt;vertical-align:middle;margin-right:3px;">${checked ? '✓' : '&nbsp;'}</span>`;
+      const numOrBlank = (n) => (Number(n) > 0 ? toThaiDigits(n) : '๐');
 
-    container.querySelectorAll('[data-print-lv]').forEach(btn => btn.addEventListener('click', () => {
-      const r = data.requests.find(x => x.id === Number(btn.dataset.printLv));
-      triggerPrintHtml(`
-        <div class="print-doc gov-official-memo print-page-memo print-doc-break">
+      const page1Memo = `
+        <div class="print-doc gov-official-memo print-page-memo print-doc-break" style="font-size:15.5pt;line-height:1.42;">
           <div class="gov-memo-head-wrap">
             <img class="gov-memo-garuda" src="${GARUDA_DATA_URL}" alt="ตราครุฑ" />
             <div class="gov-memo-main-title">บันทึกข้อความ</div>
           </div>
           <div class="gov-memo-meta-row">
             <span class="gov-memo-meta-label">ส่วนราชการ</span>
-            <span class="gov-memo-meta-val">${esc(data.org.org_name)} &nbsp;&nbsp; ${esc(data.org.parent_agency)}</span>
+            <span class="gov-memo-meta-val">${esc(orgName)} สังกัด${esc(parentAgency)}</span>
           </div>
           <div class="gov-memo-meta-split">
             <div class="gov-memo-meta-half" style="flex:1.05;">
               <span class="gov-memo-meta-label">ที่</span>
-              <span class="gov-memo-meta-val">${esc(r.doc_no || '........................')}</span>
+              <span class="gov-memo-meta-val">${esc(docNoShow)}</span>
             </div>
             <div class="gov-memo-meta-half" style="flex:1;">
               <span class="gov-memo-meta-label">วันที่</span>
-              <span class="gov-memo-meta-val">${formatThaiDate(r.created_at.slice(0, 10), 'full')}</span>
+              <span class="gov-memo-meta-val">${esc(cDate.day)} ${esc(cDate.month)} ${esc(cDate.year)}</span>
             </div>
           </div>
           <div class="gov-memo-subject-row">
-            <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">ขออนุญาต${esc(r.leave_type)}</span>
+            <span class="gov-memo-meta-label">เรื่อง</span><span class="gov-memo-subject-val">ขอส่งใบ${esc(leaveTopic)}</span>
           </div>
-          <div class="gov-memo-to-row">
-            เรียน &nbsp;&nbsp;&nbsp; ${esc(r.approver_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}
+          <div class="gov-memo-to-row" style="margin-bottom:14px;">
+            เรียน &nbsp;&nbsp; ${esc(memoTo)}
           </div>
-          <p class="gov-memo-body-p">
-            ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} มีความประสงค์ขออนุญาต${esc(r.leave_type)}
-            ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')}
-            มีกำหนด ${r.day_count} ${esc(r.day_unit)} เนื่องจาก ${esc(r.reason || '—')}
+          <div style="text-indent:2.5cm;font-weight:700;margin-bottom:2px;">ต้นเรื่อง</div>
+          <p class="gov-memo-body-p" style="margin-bottom:10px;">
+            ด้วย ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} ปฏิบัติราชการที่ ${esc(orgName)} ${esc(orgAddr)} สังกัด ${esc(parentAgency)} มีความประสงค์ขอ${esc(leaveTopic)} ตามหลักเกณฑ์และเงื่อนไขเกี่ยวกับการลาของข้าราชการองค์การบริหารส่วนจังหวัด(เพิ่มเติม) ลงวันที่ ๖ พฤศจิกายน ๒๕๔๕ ส่วนที่ ๕
           </p>
-          <div class="gov-memo-closing">จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต</div>
-          <div class="gov-memo-sign-wrap">
+          <div style="text-indent:2.5cm;font-weight:700;margin-bottom:2px;">ข้อเท็จจริง</div>
+          <p class="gov-memo-body-p" style="margin-bottom:10px;">
+            เพื่อให้ถูกต้องตามระเบียบการลา ของข้าราชการ${esc(parentAgency)} ข้าพเจ้าขอส่งเอกสารใบ${esc(leaveTopic)} ระหว่างวันที่ ${esc(sDate.full)} ถึง วันที่ ${esc(eDate.full)} รวม ${toThaiDigits(r.day_count)} วัน
+          </p>
+          <div style="text-indent:2.5cm;font-weight:700;margin-bottom:2px;">ข้อพิจารณา/ข้อเสนอ</div>
+          <p class="gov-memo-body-p" style="margin-bottom:10px;">
+            ในการ${esc(leaveTopic)}ครั้งนี้ ไม่ส่งผลกระทบต่อหน่วยงานไม่เกิดความเสียหายต่อทางราชการและประชาชนในพื้นที่รับผิดชอบแต่อย่างใด
+          </p>
+          <div class="gov-memo-closing">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>
+          <div class="gov-memo-sign-wrap" style="margin-top:42px;">
             <div class="gov-memo-sign-space"></div>
-            <div>(${esc(r.staff_name)})</div>
+            <div>( ${esc(r.staff_name)} )</div>
             <div>${esc(r.staff_position || '')}</div>
           </div>
-          <div class="gov-memo-sign-wrap" style="margin-top:26px;">
-            <div><strong>ความเห็นผู้บังคับบัญชา:</strong> ${esc(r.supervisor_opinion || 'เห็นควรอนุมัติ')}</div>
-            <div class="gov-memo-sign-space" style="height:34px;"></div>
-            <div>(${esc(r.supervisor_name || '....................................................')})</div>
-            <div>${esc(r.supervisor_position || '')}</div>
-          </div>
         </div>
-        <div class="print-doc gov-official-memo print-page-memo">
-          <div class="gov-title-block" style="margin-bottom:14px;">
-            <div class="line-main" style="font-size:20pt;">แบบใบ${esc(r.leave_type)}</div>
-          </div>
-          <div style="text-align:right; margin-bottom:4px;">เขียนที่ ${esc(data.org.org_name)}</div>
-          <div style="text-align:right; margin-bottom:14px;">วันที่ ${formatThaiDate(r.created_at.slice(0, 10), 'full')}</div>
-          <div style="margin-bottom:6px;"><strong>เรื่อง</strong> &nbsp; ขอ${esc(r.leave_type)}</div>
-          <div style="margin-bottom:12px;"><strong>เรียน</strong> &nbsp; ${esc(r.approver_position || 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย')}</div>
-          <p class="gov-memo-body-p">
-            ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')} สังกัด${esc(data.org.org_name)}
-            ขอ${esc(r.leave_type)} เนื่องจาก ${esc(r.reason || '—')}
-            ตั้งแต่วันที่ ${formatThaiDate(r.start_date, 'full')} ถึงวันที่ ${formatThaiDate(r.end_date, 'full')}
-            มีกำหนด ${r.day_count} ${esc(r.day_unit)}
-            ${r.last_leave_range ? `ข้าพเจ้าได้${esc(r.leave_type)}ครั้งสุดท้ายตั้งแต่วันที่ ${esc(r.last_leave_range)}` : ''}
-            ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${esc(r.contact_address || '—')} โทร. ${esc(r.contact_phone || '—')}
-          </p>
-          <div class="gov-memo-sign-wrap">
-            <div>ขอแสดงความนับถือ</div>
-            <div class="gov-memo-sign-space" style="height:36px;"></div>
+      `;
+
+      const rightOpinionAndOrder = `
+        <div style="font-size:13.5pt;line-height:1.45;">
+          <div style="text-decoration:underline;font-weight:700;margin-bottom:6px;">ความเห็นผู้บังคับบัญชา</div>
+          <div style="border-bottom:1pt dotted #000;min-height:20px;padding-left:6px;">${esc(r.supervisor_opinion || '')}</div>
+          <div style="border-bottom:1pt dotted #000;min-height:20px;margin-bottom:10px;"></div>
+          <div>(ลงชื่อ).........................................................</div>
+          <div style="padding-left:34px;">(${esc(r.supervisor_name || '...............................................')})</div>
+          <div>(ตำแหน่ง) ${esc(r.supervisor_position || '................................................')}</div>
+          <div style="padding-left:24px;margin-bottom:14px;">วันที่ ${dDate ? `${esc(dDate.day)}/${esc(dDate.month)}/${esc(dDate.year)}` : '........../............/........'}</div>
+          <div style="text-decoration:underline;font-weight:700;margin-bottom:4px;">คำสั่ง</div>
+          <div style="margin-bottom:6px;padding-left:14px;">${box(r.status === 'อนุมัติ')} อนุญาต &nbsp;&nbsp;&nbsp;&nbsp; ${box(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต</div>
+          <div style="border-bottom:1pt dotted #000;min-height:20px;padding-left:6px;">${esc(r.approver_order || '')}</div>
+          <div style="border-bottom:1pt dotted #000;min-height:20px;margin-bottom:10px;"></div>
+          <div>(ลงชื่อ).........................................................</div>
+          <div style="padding-left:34px;">(${esc(r.approver_name || r.supervisor_name || '...............................................')})</div>
+          <div>(ตำแหน่ง) ${esc(r.approver_position || r.supervisor_position || '................................................')}</div>
+          <div style="padding-left:24px;">วันที่ ${dDate ? `${esc(dDate.day)}/${esc(dDate.month)}/${esc(dDate.year)}` : '........../............/........'}</div>
+        </div>
+      `;
+
+      const verifierBlock = `
+        <div style="font-size:13.5pt;line-height:1.45;margin-top:14px;">
+          <div>(ลงชื่อ).............................................ผู้ตรวจสอบ</div>
+          <div style="padding-left:28px;">(${esc(r.verifier_name || '...........................................')})</div>
+          <div>(ตำแหน่ง) ${esc(r.verifier_position || '............................................')}</div>
+          <div style="padding-left:22px;">วันที่ ${esc(cDate.day)}/${esc(cDate.month)}/${esc(cDate.year)}</div>
+        </div>
+      `;
+
+      const page2Form = isVacation ? `
+        <div class="print-doc gov-official-memo print-page-memo" style="font-size:14.5pt;line-height:1.45;">
+          <div style="text-align:center;font-weight:700;text-decoration:underline;font-size:16pt;margin-bottom:10px;">แบบใบลาพักผ่อน</div>
+          <div style="text-align:right;">(เขียนที่) ${esc(orgName)}</div>
+          <div style="text-align:right;margin-bottom:8px;">วันที่ ${esc(cDate.day)} เดือน ${esc(cDate.month)} พ.ศ. ${esc(cDate.year)}</div>
+          <div>เรื่อง &nbsp; ขอลาพักผ่อน</div>
+          <div style="margin-bottom:6px;">เรียน &nbsp; ${esc(formTo)}</div>
+          <div style="text-indent:2cm;">ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')}</div>
+          <div>ระดับ ${esc(r.staff_level || '....................')} สังกัด ${esc(orgName)} ${esc(parentAgency)}</div>
+          <div>มีวันลาพักผ่อนสะสม ${toThaiDigits(stats.vacation.carried_over)} วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ${toThaiDigits(stats.vacation.annual_entitled)} วันทำการ รวมเป็น ${toThaiDigits(stats.vacation.total_entitled)} วันทำการ</div>
+          <div>ขอลาพักผ่อนตั้งแต่วันที่ ${esc(sDate.day)} เดือน ${esc(sDate.month)} พ.ศ. ${esc(sDate.year)} ถึงวันที่ ${esc(eDate.day)} เดือน ${esc(eDate.month)} พ.ศ. ${esc(eDate.year)}</div>
+          <div>มีกำหนด ${toThaiDigits(r.day_count)} วัน ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${esc(r.contact_address || '—')}</div>
+          <div style="margin-bottom:12px;">หมายเลขโทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
+          <div style="width:55%;margin-left:auto;text-align:center;margin-bottom:14px;">
+            <div>(ลงชื่อ)...................................................</div>
             <div>(${esc(r.staff_name)})</div>
-            <div>${esc(r.staff_position || '')}</div>
           </div>
-          <div style="margin-top:28px; border-top:1pt dotted #000; padding-top:12px; text-align:center;">
-            <div><strong>คำสั่งผู้อนุญาต:</strong> &nbsp; [ ${r.status === 'อนุมัติ' ? '✓' : '&nbsp;'} ] อนุญาต &nbsp;&nbsp;&nbsp; [ ${r.status === 'ไม่อนุมัติ' ? '✓' : '&nbsp;'} ] ไม่อนุญาต ${r.approver_order ? `(${esc(r.approver_order)})` : ''}</div>
-            <div class="gov-memo-sign-space" style="height:36px;"></div>
-            <div>(${esc(r.approver_name || r.supervisor_name || '....................................................')})</div>
-            <div>${esc(r.approver_position || r.supervisor_position || '')}</div>
-            <div>วันที่ ${r.decision_date ? formatThaiDate(r.decision_date, 'full') : '......./......./.......'}</div>
+          <div style="display:flex;gap:18px;align-items:flex-start;">
+            <div style="flex:1;">
+              <div style="text-decoration:underline;font-weight:700;margin-bottom:6px;font-size:14pt;">สถิติการลาในปีงบประมาณนี้</div>
+              <table class="gov-table" style="font-size:13pt;text-align:center;">
+                <thead>
+                  <tr>
+                    <th style="background:#fff !important;font-weight:400;">ลามาแล้ว<br/>(วันทำการ)</th>
+                    <th style="background:#fff !important;font-weight:400;">ลาครั้งนี้<br/>(วันทำการ)</th>
+                    <th style="background:#fff !important;font-weight:400;">รวมเป็น<br/>(วันทำการ)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="center" style="height:26px;">${numOrBlank(stats.vacation.before)}</td>
+                    <td class="center">${numOrBlank(stats.vacation.current)}</td>
+                    <td class="center">${numOrBlank(stats.vacation.total)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              ${verifierBlock}
+            </div>
+            <div style="flex:1.05;">${rightOpinionAndOrder}</div>
           </div>
         </div>
-      `, { landscape: false, margin: '18mm 20mm 18mm 28mm', title: `ใบ${r.leave_type}-${r.staff_name}` });
+      ` : `
+        <div class="print-doc gov-official-memo print-page-memo" style="font-size:14.5pt;line-height:1.42;">
+          <div style="text-align:center;font-weight:700;font-size:16pt;margin-bottom:10px;">แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว</div>
+          <div style="text-align:right;">(เขียนที่) ${esc(orgName)}</div>
+          <div style="text-align:right;margin-bottom:6px;">วันที่ ${esc(cDate.day)} เดือน ${esc(cDate.month)} พ.ศ. ${esc(cDate.year)}</div>
+          <div>เรื่อง &nbsp; ขอ${esc(r.leave_type)}</div>
+          <div style="margin-bottom:6px;">เรียน &nbsp; ${esc(formTo)}</div>
+          <div style="text-indent:2cm;">ข้าพเจ้า ${esc(r.staff_name)} ตำแหน่ง ${esc(r.staff_position || '—')}</div>
+          <div>ระดับ ${esc(r.staff_level || '....................')} สังกัด ${esc(orgName)} ${esc(parentAgency)}</div>
+          <table style="width:100%;border-collapse:collapse;margin:4px 0;font-size:14.5pt;">
+            <tr><td style="width:65px;"></td><td style="width:130px;">${box(r.leave_type === 'ลาป่วย')} ป่วย</td><td></td></tr>
+            <tr><td>ขอลา</td><td>${box(r.leave_type === 'ลากิจส่วนตัว')} กิจส่วนตัว</td><td>เนื่องจาก ${esc(r.reason || '—')}</td></tr>
+            <tr><td></td><td>${box(r.leave_type === 'ลาคลอดบุตร')} คลอดบุตร</td><td></td></tr>
+          </table>
+          <div>ตั้งแต่วันที่ ${esc(sDate.day)} เดือน ${esc(sDate.month)} พ.ศ. ${esc(sDate.year)} ถึงวันที่ ${esc(eDate.day)} เดือน ${esc(eDate.month)} พ.ศ. ${esc(eDate.year)} มีกำหนด ${toThaiDigits(r.day_count)} วัน</div>
+          <div>ข้าพเจ้าได้ลา ${box(false)} ป่วย ${box(false)} กิจส่วนตัว ${box(false)} คลอดบุตรครั้งสุดท้ายตั้งแต่วันที่ ........ เดือน ............. พ.ศ. ........</div>
+          <div>ถึงวันที่ ........ เดือน ............. พ.ศ. ........ มีกำหนด ...... วัน ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่ ${esc(r.contact_address || '—')}</div>
+          <div style="margin-bottom:10px;">หมายเลขโทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
+          <div style="width:55%;margin-left:auto;text-align:center;margin-bottom:12px;">
+            <div>(ลงชื่อ)...................................................</div>
+            <div>(${esc(r.staff_name)})</div>
+          </div>
+          <div style="display:flex;gap:18px;align-items:flex-start;">
+            <div style="flex:1.05;">
+              <div style="text-decoration:underline;font-weight:700;margin-bottom:6px;font-size:14pt;">สถิติการลาในปีงบประมาณนี้</div>
+              <table class="gov-table" style="font-size:12.5pt;">
+                <thead>
+                  <tr>
+                    <th style="background:#fff !important;font-weight:400;">ประเภทลา</th>
+                    <th style="background:#fff !important;font-weight:400;">ลามาแล้ว</th>
+                    <th style="background:#fff !important;font-weight:400;">ลาครั้งนี้</th>
+                    <th style="background:#fff !important;font-weight:400;">รวมเป็น</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>ป่วย</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.sick.before)}</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.sick.current)}</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.sick.total)}</td>
+                  </tr>
+                  <tr>
+                    <td>กิจส่วนตัว</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.personal.before)}</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.personal.current)}</td>
+                    <td class="center">(วันทำการ)<br/>${numOrBlank(stats.personal.total)}</td>
+                  </tr>
+                  <tr>
+                    <td>คลอดบุตร</td>
+                    <td class="center">${Number(stats.maternity.before) > 0 ? toThaiDigits(stats.maternity.before) : '&nbsp;'}</td>
+                    <td class="center">${Number(stats.maternity.current) > 0 ? toThaiDigits(stats.maternity.current) : '&nbsp;'}</td>
+                    <td class="center">${Number(stats.maternity.total) > 0 ? toThaiDigits(stats.maternity.total) : '&nbsp;'}</td>
+                  </tr>
+                </tbody>
+              </table>
+              ${verifierBlock}
+            </div>
+            <div style="flex:1;">${rightOpinionAndOrder}</div>
+          </div>
+        </div>
+      `;
+      return page1Memo + page2Form;
+    };
+
+    container.querySelectorAll('[data-docx-lv]').forEach(btn => btn.addEventListener('click', () => {
+      const r = data.requests.find(x => x.id === Number(btn.dataset.docxLv));
+      if (!r) return;
+      exportLeaveFormDocx(r, data.org);
+      showToast('ส่งออกไฟล์ Word ใบลา (.docx) ตรงตามแบบฟอร์มเรียบร้อยแล้ว', 'success');
+    }));
+
+    container.querySelectorAll('[data-print-lv]').forEach(btn => btn.addEventListener('click', () => {
+      const r = data.requests.find(x => x.id === Number(btn.dataset.printLv));
+      if (!r) return;
+      triggerPrintHtml(buildLeavePrintHtml(r), { landscape: false, margin: '15mm 18mm 15mm 25mm', title: `ใบ${r.leave_type}-${r.staff_name}` });
+    }));
+
+    container.querySelectorAll('[data-prev-lv]').forEach(btn => btn.addEventListener('click', () => {
+      const r = data.requests.find(x => x.id === Number(btn.dataset.prevLv));
+      if (!r) return;
+      openPrintPreviewModal({
+        title: `ใบ${r.leave_type} — ${r.staff_name}`,
+        htmlContent: buildLeavePrintHtml(r),
+        landscape: false,
+        margin: '15mm 18mm 15mm 25mm',
+        filename: `ใบ${r.leave_type}-${r.staff_name}`
+      });
     }));
   }
 
