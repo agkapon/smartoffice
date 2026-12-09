@@ -651,8 +651,21 @@ tbody tr:hover { background: var(--sky-50); }
   print-color-adjust: exact !important;
 }
 
-body {
+:root {
+  --bg: #ffffff !important;
+}
+
+html, body {
   background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body {
   color: #000000 !important;
   font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', 'Noto Sans Thai', sans-serif !important;
   font-size: 13pt !important;
@@ -663,9 +676,12 @@ body {
   display: none !important;
 }
 
+#print-root,
 #print-root.print-only {
   display: block !important;
   width: 100% !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
 }
 
 .print-doc {
@@ -673,6 +689,8 @@ body {
   box-sizing: border-box;
   overflow-wrap: break-word;
   word-break: normal;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
 }
 
 /* Page break ONLY between documents, never after the last document to prevent trailing blank page */
