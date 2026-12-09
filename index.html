@@ -6323,13 +6323,57 @@ async function apiRequest(method, url, body = null) {
     return { items: structuredClone(activeOnly ? dbState.staff.filter(s => s.active) : dbState.staff) };
   }
   if (method === 'POST' && pathname === '/api/staff') {
-    const item = { id: nextId('staff'), staff_code: b.staff_code || ('STF-' + String(dbState.staff.length + 1).padStart(3, '0')), full_name: b.full_name, username: b.username || ('staff' + dbState.staff.length), position: b.position || '', sub_unit: b.sub_unit || '', personnel_type: b.personnel_type || 'ข้าราชการ', email: b.email || '', active: 1, created_at: now };
+    const uname = String(b.username || ('staff' + (dbState.staff.length + 1))).trim();
+    const item = { id: nextId('staff'), staff_code: b.staff_code || ('STF-' + String(dbState.staff.length + 1).padStart(3, '0')), full_name: String(b.full_name || '').trim(), username: uname, position: b.position || '', sub_unit: b.sub_unit || '', personnel_type: b.personnel_type || 'ข้าราชการ', email: b.email || '', phone: b.phone || '', active: 1, created_at: now };
     dbState.staff.push(item);
     addAudit('users', 'create_staff', `เพิ่มเจ้าหน้าที่ ${item.full_name}`);
     saveDbState(dbState);
     return { item };
   }
   let m = pathname.match(/^\/api\/staff\/(\d+)$/);
+  if (method === 'PUT' && m) {
+    const id = Number(m[1]);
+    const stf = dbState.staff.find(x => x.id === id);
+    if (!stf) throw new Error('ไม่พบรายชื่อเจ้าหน้าที่');
+    const newUsername = b.username !== undefined ? String(b.username).trim() : stf.username;
+    if (!newUsername) throw new Error('กรุณาระบุ Username');
+    if (newUsername !== stf.username && dbState.staff.some(x => x.id !== id && x.username === newUsername)) {
+      throw new Error('Username นี้มีเจ้าหน้าที่ท่านอื่นใช้งานอยู่แล้ว');
+    }
+    const newFullName = b.full_name !== undefined ? String(b.full_name).trim() : stf.full_name;
+    if (!newFullName) throw new Error('กรุณาระบุชื่อ–สกุล');
+    Object.assign(stf, {
+      staff_code: b.staff_code !== undefined ? String(b.staff_code).trim() : stf.staff_code,
+      full_name: newFullName,
+      username: newUsername,
+      position: b.position !== undefined ? String(b.position).trim() : stf.position,
+      sub_unit: b.sub_unit !== undefined ? String(b.sub_unit).trim() : stf.sub_unit,
+      personnel_type: b.personnel_type !== undefined ? String(b.personnel_type).trim() : stf.personnel_type,
+      email: b.email !== undefined ? String(b.email).trim() : stf.email,
+      phone: b.phone !== undefined ? String(b.phone).trim() : (stf.phone || ''),
+      active: b.active !== undefined ? (b.active ? 1 : 0) : stf.active
+    });
+    dbState.users.forEach(u => {
+      if (u.staff_id === id) {
+        u.full_name = stf.full_name;
+        if (!dbState.users.some(o => o.id !== u.id && o.username === stf.username)) {
+          u.username = stf.username;
+        }
+        if (b.email !== undefined) u.email = stf.email;
+        u.updated_at = now;
+      }
+    });
+    (dbState.leaveRequests || []).forEach(r => {
+      if (r.staff_id === id) {
+        r.staff_name = stf.full_name;
+        r.staff_position = stf.position;
+        r.position = stf.position;
+      }
+    });
+    addAudit('users', 'update_staff', `แก้ไขข้อมูลเจ้าหน้าที่ ${stf.full_name} (@${stf.username})`);
+    saveDbState(dbState);
+    return { item: structuredClone(stf) };
+  }
   if (method === 'DELETE' && m) {
     const id = Number(m[1]);
     const idx = dbState.staff.findIndex(x => x.id === id);
@@ -10853,7 +10897,10 @@ async function renderLeave(container, ctx) {
       </div>
 
       <div class="card">
-        <div class="card-title"><span>สรุปวันลารายเจ้าหน้าที่ (นับเฉพาะใบอนุมัติในปีงบประมาณ ${data.fiscal_year_be})</span></div>
+        <div class="card-title">
+          <span>สรุปวันลารายเจ้าหน้าที่ (นับเฉพาะใบอนุมัติในปีงบประมาณ ${data.fiscal_year_be})</span>
+          ${canDeleteStaff ? `<button class="btn btn-primary btn-sm" id="lv-add-staff">+ เพิ่มรายชื่อ</button>` : ''}
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -10870,7 +10917,7 @@ async function renderLeave(container, ctx) {
                   <td class="num">${s.vacation_days}</td>
                   <td class="num"><strong>${s.total_days}</strong></td>
                   <td class="num">${s.vacation_remaining !== null ? `${s.vacation_remaining} วัน` : '—'}</td>
-                  ${canDeleteStaff ? `<td><button class="btn btn-danger btn-sm" data-del-leave-staff="${s.staff_id}">ลบรายชื่อ</button></td>` : ''}
+                  ${canDeleteStaff ? `<td><div class="btn-group"><button class="btn btn-outline btn-sm" data-edit-leave-staff="${s.staff_id}">แก้ไขรายชื่อ</button><button class="btn btn-danger btn-sm" data-del-leave-staff="${s.staff_id}">ลบรายชื่อ</button></div></td>` : ''}
                 </tr>
               `).join('')}
             </tbody>
@@ -10883,6 +10930,50 @@ async function renderLeave(container, ctx) {
     container.querySelector('#lv-status').addEventListener('change', (e) => { st.status = e.target.value; load(); });
     container.querySelector('#lv-search').addEventListener('click', () => { st.q = container.querySelector('#lv-q').value; load(); });
     container.querySelectorAll('[data-lstatus]').forEach(b => b.addEventListener('click', () => { st.status = b.dataset.lstatus; load(); }));
+    const openLeaveStaffModal = (existing = null) => {
+      const isEdit = Boolean(existing);
+      openModal({
+        title: isEdit ? `แก้ไขรายชื่อเจ้าหน้าที่ — ${existing.full_name}` : 'เพิ่มรายชื่อเจ้าหน้าที่ในระบบลา',
+        bodyHtml: `
+          <form id="lv-staff-form" class="form-grid">
+            <div class="field"><label>รหัสเจ้าหน้าที่</label><input name="staff_code" value="${esc(existing?.staff_code || '')}" placeholder="เช่น STF-06" /></div>
+            <div class="field"><label>ชื่อ–สกุล *</label><input name="full_name" required value="${esc(existing?.full_name || '')}" /></div>
+            <div class="field"><label>Username *</label><input name="username" required value="${esc(existing?.username || '')}" placeholder="ตัวอักษรอังกฤษ/ตัวเลข" /></div>
+            <div class="field"><label>ตำแหน่ง</label><input name="position" value="${esc(existing?.position || '')}" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ" /></div>
+            <div class="field"><label>หน่วยงานย่อย</label><input name="sub_unit" value="${esc(existing?.sub_unit || '')}" placeholder="เช่น งานบริหาร" /></div>
+            <div class="field"><label>ประเภทบุคลากร</label>
+              <select name="personnel_type">
+                ${['ข้าราชการ', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว/เหมาบริการ'].map(t => `<option ${existing?.personnel_type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </form>
+        `,
+        footerHtml: `<button type="button" class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">ยกเลิก</button><button type="submit" form="lv-staff-form" class="btn btn-primary">${isEdit ? 'บันทึกการแก้ไข' : 'เพิ่มรายชื่อ'}</button>`,
+        onMount: ({ close }) => {
+          document.getElementById('lv-staff-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = Object.fromEntries(new FormData(e.target).entries());
+            try {
+              if (isEdit) {
+                await api.put(`/api/staff/${existing.id}`, payload);
+                showToast('แก้ไขรายชื่อเจ้าหน้าที่เรียบร้อยแล้ว', 'success');
+              } else {
+                await api.post('/api/staff', payload);
+                showToast('เพิ่มรายชื่อเจ้าหน้าที่เรียบร้อยแล้ว', 'success');
+              }
+              close();
+              load();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+        }
+      });
+    };
+    container.querySelector('#lv-add-staff')?.addEventListener('click', () => openLeaveStaffModal(null));
+    container.querySelectorAll('[data-edit-leave-staff]').forEach(btn => btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.editLeaveStaff);
+      const stf = (staffRes.items || []).find(x => x.id === id) || data.staff_summary.find(x => x.staff_id === id);
+      if (stf) openLeaveStaffModal({ ...stf, id });
+    }));
     container.querySelectorAll('[data-del-leave-staff]').forEach(btn => btn.addEventListener('click', async () => {
       const s = data.staff_summary.find(x => x.staff_id === Number(btn.dataset.delLeaveStaff));
       if (!s) return;
@@ -14560,7 +14651,12 @@ async function renderSettings(container, ctx) {
                     <td>${esc(s.sub_unit || '—')}</td>
                     <td>${esc(s.personnel_type)}</td>
                     <td>${statusBadge(s.active ? 'ใช้งาน' : 'พ้นสภาพ')}</td>
-                    <td><button class="btn btn-danger btn-sm" data-del-staff="${s.id}">ลบรายชื่อ</button></td>
+                    <td>
+                      <div class="btn-group">
+                        <button class="btn btn-outline btn-sm" data-edit-staff="${s.id}">แก้ไข</button>
+                        <button class="btn btn-danger btn-sm" data-del-staff="${s.id}">ลบรายชื่อ</button>
+                      </div>
+                    </td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -14568,6 +14664,59 @@ async function renderSettings(container, ctx) {
           </div>
         </div>
       `;
+      const openStaffModal = (existing = null) => {
+        const isEdit = Boolean(existing);
+        openModal({
+          title: isEdit ? `แก้ไขรายชื่อเจ้าหน้าที่ — ${existing.full_name}` : 'เพิ่มรายชื่อเจ้าหน้าที่',
+          bodyHtml: `
+            <form id="staff-form" class="form-grid">
+              <div class="field"><label>รหัสเจ้าหน้าที่</label><input name="staff_code" value="${esc(existing?.staff_code || '')}" placeholder="เช่น STF-01" /></div>
+              <div class="field"><label>ชื่อ–สกุล *</label><input name="full_name" required value="${esc(existing?.full_name || '')}" /></div>
+              <div class="field"><label>Username *</label><input name="username" required value="${esc(existing?.username || '')}" placeholder="ตัวอักษรอังกฤษ/ตัวเลข" /></div>
+              <div class="field"><label>ตำแหน่ง</label><input name="position" value="${esc(existing?.position || '')}" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ" /></div>
+              <div class="field"><label>หน่วยงานย่อย</label><input name="sub_unit" value="${esc(existing?.sub_unit || '')}" placeholder="เช่น คลังยา / งานบริหาร" /></div>
+              <div class="field"><label>ประเภทบุคลากร</label>
+                <select name="personnel_type">
+                  ${['ข้าราชการ', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว/เหมาบริการ'].map(t => `<option ${existing?.personnel_type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field"><label>อีเมล</label><input name="email" type="email" value="${esc(existing?.email || '')}" /></div>
+              <div class="field"><label>โทรศัพท์</label><input name="phone" value="${esc(existing?.phone || '')}" /></div>
+              ${isEdit ? `
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label><input type="checkbox" name="active" ${existing.active ? 'checked' : ''} /> สถานะปฏิบัติงาน (ใช้งาน)</label>
+                </div>
+              ` : ''}
+            </form>
+          `,
+          footerHtml: `<button type="button" class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">ยกเลิก</button><button type="submit" form="staff-form" class="btn btn-primary">${isEdit ? 'บันทึกการแก้ไข' : 'บันทึก'}</button>`,
+          onMount: ({ close }) => {
+            document.getElementById('staff-form').addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const payload = Object.fromEntries(fd.entries());
+              if (isEdit) payload.active = fd.get('active') === 'on' ? 1 : 0;
+              try {
+                if (isEdit) {
+                  await api.put(`/api/staff/${existing.id}`, payload);
+                  showToast('แก้ไขข้อมูลเจ้าหน้าที่สำเร็จ', 'success');
+                } else {
+                  await api.post('/api/staff', payload);
+                  showToast('เพิ่มรายชื่อเจ้าหน้าที่สำเร็จ', 'success');
+                }
+                close();
+                load();
+              } catch (err) { showToast(err.message, 'error'); }
+            });
+          }
+        });
+      };
+      slot.querySelectorAll('[data-edit-staff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = staff.find(x => x.id === Number(btn.dataset.editStaff));
+          if (s) openStaffModal(s);
+        });
+      });
       slot.querySelectorAll('[data-del-staff]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const s = staff.find(x => x.id === Number(btn.dataset.delStaff));
@@ -14580,40 +14729,7 @@ async function renderSettings(container, ctx) {
           } catch (err) { showToast(err.message, 'error'); }
         });
       });
-      slot.querySelector('#btn-add-staff').addEventListener('click', () => {
-        openModal({
-          title: 'เพิ่มรายชื่อเจ้าหน้าที่',
-          bodyHtml: `
-            <form id="staff-form" class="form-grid">
-              <div class="field"><label>รหัสเจ้าหน้าที่</label><input name="staff_code" placeholder="เช่น STF-01" /></div>
-              <div class="field"><label>ชื่อ–สกุล *</label><input name="full_name" required /></div>
-              <div class="field"><label>Username *</label><input name="username" required placeholder="ตัวอักษรอังกฤษ/ตัวเลข" /></div>
-              <div class="field"><label>ตำแหน่ง</label><input name="position" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ" /></div>
-              <div class="field"><label>หน่วยงานย่อย</label><input name="sub_unit" placeholder="เช่น คลังยา / งานบริหาร" /></div>
-              <div class="field"><label>ประเภทบุคลากร</label>
-                <select name="personnel_type">
-                  <option>ข้าราชการ</option><option>พนักงานราชการ</option><option>ลูกจ้างประจำ</option><option>ลูกจ้างชั่วคราว/เหมาบริการ</option>
-                </select>
-              </div>
-              <div class="field"><label>อีเมล</label><input name="email" type="email" /></div>
-              <div class="field"><label>โทรศัพท์</label><input name="phone" /></div>
-            </form>
-          `,
-          footerHtml: `<button type="button" class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">ยกเลิก</button><button type="submit" form="staff-form" class="btn btn-primary">บันทึก</button>`,
-          onMount: ({ close }) => {
-            document.getElementById('staff-form').addEventListener('submit', async (e) => {
-              e.preventDefault();
-              const fd = new FormData(e.target);
-              try {
-                await api.post('/api/staff', Object.fromEntries(fd.entries()));
-                showToast('เพิ่มรายชื่อเจ้าหน้าที่สำเร็จ', 'success');
-                close();
-                load();
-              } catch (err) { showToast(err.message, 'error'); }
-            });
-          }
-        });
-      });
+      slot.querySelector('#btn-add-staff').addEventListener('click', () => openStaffModal(null));
     } else if (tab === 'series') {
       const fy = ctx.system.current_fiscal_year_be;
       const presets = [
