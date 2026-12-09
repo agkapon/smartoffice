@@ -961,9 +961,10 @@ tbody tr:hover { background: var(--sky-50); }
 .a4-preview-paper .gov-memo-subject-row .gov-memo-meta-label { margin-right: 8px; }
 .a4-preview-paper .gov-memo-subject-val { border-bottom: 1pt dotted #000; padding-bottom: 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .a4-preview-paper .gov-memo-to-row { margin: 8px 0 10px; font-size: 15.5pt; font-weight: 400; }
-.a4-preview-paper .gov-memo-body-p { margin: 0 0 8px; text-indent: 2.5cm; text-align: left; font-size: 15.5pt; line-height: 1.45; }
+.a4-preview-paper .gov-memo-body-p { margin: 0 0 8px; text-indent: 2.5cm; text-align: justify; text-justify: inter-cluster; text-align-last: left; font-size: 15.5pt; line-height: 1.45; }
 .a4-preview-paper .gov-memo-plan-list { margin: 4px 0 10px 2.5cm; padding: 0; list-style: none; font-size: 15.5pt; line-height: 1.5; }
-.a4-preview-paper .gov-memo-closing { margin-top: 10px; text-indent: 2.5cm; font-size: 15.5pt; }
+.a4-preview-paper .gov-memo-closing { margin-top: 10px; text-indent: 2.5cm; text-align: justify; text-justify: inter-cluster; text-align-last: left; font-size: 15.5pt; }
+.a4-preview-paper .gov-thai-justify { text-align: justify !important; text-justify: inter-cluster !important; text-align-last: left !important; }
 .a4-preview-paper .gov-memo-sign-wrap { margin-top: 34px; margin-left: 36%; width: 58%; text-align: center; font-size: 15.5pt; line-height: 1.48; }
 .a4-preview-paper .gov-memo-sign-img { max-height: 48px; max-width: 185px; display: block; margin: 0 auto 4px; }
 .a4-preview-paper .gov-memo-sign-space { height: 42px; }
@@ -1404,7 +1405,9 @@ body {
 .gov-memo-body-p {
   margin: 0 0 8px;
   text-indent: 2.5cm;
-  text-align: left;
+  text-align: justify;
+  text-justify: inter-cluster;
+  text-align-last: left;
   font-size: 16pt;
   line-height: 1.45;
 }
@@ -1421,7 +1424,15 @@ body {
 .gov-memo-closing {
   margin-top: 10px;
   text-indent: 2.5cm;
+  text-align: justify;
+  text-justify: inter-cluster;
+  text-align-last: left;
   font-size: 16pt;
+}
+.gov-thai-justify {
+  text-align: justify !important;
+  text-justify: inter-cluster !important;
+  text-align-last: left !important;
 }
 .gov-memo-sign-wrap {
   margin-top: 38px;
@@ -2561,9 +2572,9 @@ class XlsxWorkbook {
       const attrs = `numFmtId="${xf.numFmtId}" fontId="${xf.fontId}" fillId="${xf.fillId}" borderId="${xf.borderId}" xfId="0"${xf.numFmtId ? ' applyNumberFormat="1"' : ''} applyFont="1"${xf.fillId ? ' applyFill="1"' : ''}${xf.borderId ? ' applyBorder="1"' : ''}${xf.align ? ' applyAlignment="1"' : ''}`;
       if (!xf.align) return `<xf ${attrs}/>`;
       const al = [];
-      if (xf.align.h) al.push(`horizontal="${xf.align.h}"`);
+      if (xf.align.h) al.push(`horizontal="${xf.align.h === 'thai' ? 'distributed' : xf.align.h}"`);
       if (xf.align.v) al.push(`vertical="${xf.align.v}"`);
-      if (xf.align.wrap) al.push('wrapText="1"');
+      if (xf.align.wrap || xf.align.h === 'thai') al.push('wrapText="1"');
       return `<xf ${attrs}><alignment ${al.join(' ')}/></xf>`;
     }).join('')}</cellXfs>`;
 
@@ -3213,8 +3224,8 @@ function addDutyAttachmentSheet(wb, detail, customSheetName) {
     const bBot = { bottom: true, left: true, right: true };
     const stTopNo = { fontSize: 13, border: bTop, align: { h: 'center', v: 'center' } };
     const stBotNo = { fontSize: 13, border: bBot, align: { h: 'center', v: 'center' } };
-    const stTopName = { fontSize: 13, border: bTop, align: { h: 'left', v: 'center' } };
-    const stBotName = { fontSize: 13, border: bBot, align: { h: 'left', v: 'center' } };
+    const stTopName = { fontSize: 13, border: bTop, align: { h: 'thai', v: 'center' } };
+    const stBotName = { fontSize: 13, border: bBot, align: { h: 'thai', v: 'center' } };
     const stDayTop = (hol) => ({ fontSize: 13, fill: hol ? 'FFD9D9D9' : '', border: bTop, align: { h: 'center', v: 'center' } });
     const stDayBot = (hol) => ({ fontSize: 13, fill: hol ? 'FFD9D9D9' : '', border: bBot, align: { h: 'center', v: 'center' } });
 
@@ -3297,8 +3308,8 @@ function addDutyAttachmentSheet(wb, detail, customSheetName) {
   }
 
   // Footer notes matching each template 100%
-  const noteSt = { fontSize: 13, align: { h: 'left', v: 'center' } };
-  const noteBold = { fontSize: 13, bold: true, align: { h: 'left', v: 'center' } };
+  const noteSt = { fontSize: 13, align: { h: 'thai', v: 'center' } };
+  const noteBold = { fontSize: 13, bold: true, align: { h: 'thai', v: 'center' } };
   const boxSt = { fontSize: 13, border: true, align: { h: 'center', v: 'center' } };
   let nRow = totRow + 2;
 
@@ -3366,7 +3377,7 @@ function addSalarySheets(wb, detail) {
   const stTitle = { fontSize: 16, bold: true, align: { h: 'center', v: 'center' } };
   const stHdr = { fontSize: 15, bold: true, fill: 'FFD9D9D9', border: true, align: { h: 'center', v: 'center', wrap: true } };
   const stCenter = { fontSize: 15, border: true, align: { h: 'center', v: 'center' } };
-  const stLeft = { fontSize: 15, border: true, align: { h: 'left', v: 'center' } };
+  const stLeft = { fontSize: 15, border: true, align: { h: 'thai', v: 'center' } };
   const stMoney = { fontSize: 15, border: true, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } };
   const stMoneyBold = { fontSize: 15, bold: true, border: true, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } };
   const stBoldCenter = { fontSize: 15, bold: true, border: true, align: { h: 'center', v: 'center' } };
@@ -3424,7 +3435,7 @@ function addSalarySheets(wb, detail) {
   ws1.setFormula(tRow1, 7, `SUM(G6:G${tRow1 - 1})`, grandTotal, stMoneyBold);
 
   ws1.merge(tRow1 + 1, 1, tRow1 + 1, 7);
-  ws1.setCell(tRow1 + 1, 1, `ตัวอักษร   (${bahtText(grandTotal)})`, { fontSize: 15, bold: true, align: { h: 'left', v: 'center' } });
+  ws1.setCell(tRow1 + 1, 1, `ตัวอักษร   (${bahtText(grandTotal)})`, { fontSize: 15, bold: true, align: { h: 'thai', v: 'center' } });
   ws1.merge(tRow1 + 3, 3, tRow1 + 3, 7);
   ws1.setCell(tRow1 + 3, 3, 'ลงชื่อ .................................................... ผู้เบิก', { fontSize: 15, align: { h: 'center', v: 'center' } });
   ws1.merge(tRow1 + 4, 3, tRow1 + 4, 7);
@@ -3489,7 +3500,7 @@ function addSalarySheets(wb, detail) {
   ws2.setCell(tRow2, 8, '', stBoldCenter);
 
   ws2.merge(tRow2 + 1, 1, tRow2 + 1, 8);
-  ws2.setCell(tRow2 + 1, 1, `ตัวอักษร   (${bahtText(grandTotal)})`, { fontSize: 15, bold: true, align: { h: 'left', v: 'center' } });
+  ws2.setCell(tRow2 + 1, 1, `ตัวอักษร   (${bahtText(grandTotal)})`, { fontSize: 15, bold: true, align: { h: 'thai', v: 'center' } });
   ws2.merge(tRow2 + 3, 3, tRow2 + 3, 8);
   ws2.setCell(tRow2 + 3, 3, 'ลงชื่อ .................................................... ผู้จ่ายเงิน', { fontSize: 15, align: { h: 'center', v: 'center' } });
   ws2.merge(tRow2 + 4, 3, tRow2 + 4, 8);
@@ -3519,7 +3530,7 @@ function addSalarySheets(wb, detail) {
   ws3.merge(4, 1, 4, 7); ws3.setCell(4, 1, `เรื่อง   ${payload.memo_subject || 'ขอเบิกจ่ายเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ'}`, { fontSize: 16 });
   ws3.merge(5, 1, 5, 7); ws3.setCell(5, 1, `เรียน   ${payload.memo_to || 'ผู้อำนวยการกองสาธารณสุข'}`, { fontSize: 16 });
   ws3.merge(7, 1, 8, 7); ws3.setRowHeight(7, 42);
-  ws3.setCell(7, 1, `        ด้วย${orgTitle} ขอเบิกเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ ประจำเดือน ${monthFull} พ.ศ. ${yearBE} โดยเบิกจ่ายแผนงาน ${payload.budget_plan || 'สาธารณสุข งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข'} ดังนี้`, { fontSize: 16, align: { h: 'left', v: 'top', wrap: true } });
+  ws3.setCell(7, 1, `        ด้วย${orgTitle} ขอเบิกเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ ประจำเดือน ${monthFull} พ.ศ. ${yearBE} โดยเบิกจ่ายแผนงาน ${payload.budget_plan || 'สาธารณสุข งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข'} ดังนี้`, { fontSize: 16, align: { h: 'thai', v: 'top', wrap: true } });
 
   const memoItems = [
     [1, 'เงินเดือนข้าราชการ', mSalCnt, mSalAmt],
@@ -3531,19 +3542,19 @@ function addSalarySheets(wb, detail) {
     const rn = 10 + idx;
     ws3.setRowHeight(rn, 24);
     ws3.setCell(rn, 1, mi[0], { fontSize: 16, align: { h: 'center', v: 'center' } });
-    ws3.setCell(rn, 2, mi[1], { fontSize: 16, align: { h: 'left', v: 'center' } });
+    ws3.setCell(rn, 2, mi[1], { fontSize: 16, align: { h: 'thai', v: 'center' } });
     ws3.setCell(rn, 3, 'จำนวน', { fontSize: 16, align: { h: 'right', v: 'center' } });
     ws3.setCell(rn, 4, mi[2] ? `${mi[2]} ราย` : 'ราย', { fontSize: 16, align: { h: 'center', v: 'center' } });
     ws3.setCell(rn, 5, 'จำนวนเงิน', { fontSize: 16, align: { h: 'right', v: 'center' } });
     ws3.setCell(rn, 6, mi[3], { fontSize: 16, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } });
-    ws3.setCell(rn, 7, 'บาท', { fontSize: 16, align: { h: 'left', v: 'center' } });
+    ws3.setCell(rn, 7, 'บาท', { fontSize: 16, align: { h: 'thai', v: 'center' } });
   });
   ws3.setRowHeight(14, 25);
   ws3.merge(14, 1, 14, 5);
   ws3.setCell(14, 1, 'รวมเงิน', { fontSize: 16, bold: true, border: { top: 'thin', bottom: 'double' }, align: { h: 'right', v: 'center' } });
   ws3.styleRange(14, 2, 14, 5, { fontSize: 16, bold: true, border: { top: 'thin', bottom: 'double' } });
   ws3.setFormula(14, 6, 'SUM(F10:F13)', memoTotal, { fontSize: 16, bold: true, border: { top: 'thin', bottom: 'double' }, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } });
-  ws3.setCell(14, 7, 'บาท', { fontSize: 16, bold: true, border: { top: 'thin', bottom: 'double' }, align: { h: 'left', v: 'center' } });
+  ws3.setCell(14, 7, 'บาท', { fontSize: 16, bold: true, border: { top: 'thin', bottom: 'double' }, align: { h: 'thai', v: 'center' } });
 
   ws3.merge(16, 1, 16, 7); ws3.setCell(16, 1, `ตัวอักษร   (${bahtText(memoTotal)})`, { fontSize: 16, bold: true });
   ws3.merge(18, 1, 18, 7); ws3.setCell(18, 1, '        จึงเรียนมาเพื่อทราบและพิจารณาดำเนินการ', { fontSize: 16 });
@@ -3613,7 +3624,7 @@ function addCh11Sheet(wb, detail) {
     ws.setRowHeight(rn, 22);
     const it = rows[i];
     const stC = { fontSize: 13, border: true, align: { h: 'center', v: 'center' } };
-    const stL = { fontSize: 13, border: true, align: { h: 'left', v: 'center' } };
+    const stL = { fontSize: 13, border: true, align: { h: 'thai', v: 'center' } };
     const stH = { fontSize: 13, fill: 'FFD9D9D9', border: true, align: { h: 'center', v: 'center' } };
     const stM = { fontSize: 13, border: true, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } };
     if (!it) {
@@ -3681,7 +3692,7 @@ function addCh11Sheet(wb, detail) {
   ws.merge(sumRow + 5, 1, sumRow + 5, midCol); ws.setCell(sumRow + 5, 1, `ตำแหน่ง ......${certPos}......`, sigSt);
   ws.merge(sumRow + 5, midCol + 1, sumRow + 5, lastCol); ws.setCell(sumRow + 5, midCol + 1, `ตำแหน่ง ${payerPos ? `......${payerPos}......` : '.......................................................'}`, sigSt);
 
-  const noteSt = { fontSize: 13, align: { h: 'left', v: 'center' } };
+  const noteSt = { fontSize: 13, align: { h: 'thai', v: 'center' } };
   ws.merge(sumRow + 7, 1, sumRow + 7, lastCol); ws.setCell(sumRow + 7, 1, 'หมายเหตุ : 1. วันหยุดให้ทำสีทึบ', noteSt);
   ws.merge(sumRow + 8, 1, sumRow + 8, lastCol); ws.setCell(sumRow + 8, 1, '                 2. ให้ระบุชื่อ - สกุล ข้าราชการที่ได้รับค่าตอบแทน ฉ.11 ทุกคน หากบุคคลใดปฏิบัติงานไม่ครบ ขอให้แจ้งเหตุผลในช่องหมายเหตุด้วย', noteSt);
 }
@@ -3709,7 +3720,7 @@ function addPharmacyLedgerSheet(wb, sheet) {
   // Rows 1-4: Title lines
   const t1 = { fontSize: 15, bold: true, align: { h: 'center', v: 'center' } };
   const t2 = { fontSize: 14, bold: true, align: { h: 'center', v: 'center' } };
-  const tNote = { fontSize: 13, bold: true, align: { h: 'left', v: 'center' } };
+  const tNote = { fontSize: 13, bold: true, align: { h: 'thai', v: 'center' } };
   ws.setRowHeight(1, 22); ws.merge(1, 1, 1, 12); ws.setCell(1, 1, sheet.title || '', t1);
   ws.setRowHeight(2, 20); ws.merge(2, 1, 2, 12); ws.setCell(2, 1, sheet.periodLine || '', t2);
   ws.setRowHeight(3, 20); ws.merge(3, 1, 3, 12); ws.setCell(3, 1, sheet.orgLine || '', t2);
@@ -3739,7 +3750,7 @@ function addPharmacyLedgerSheet(wb, sheet) {
 
   // Data rows starting at row 8
   const stC = { fontSize: 13, border: true, align: { h: 'center', v: 'center' } };
-  const stL = { fontSize: 13, border: true, align: { h: 'left', v: 'center', wrap: true } };
+  const stL = { fontSize: 13, border: true, align: { h: 'thai', v: 'center', wrap: true } };
   const stPrice = { fontSize: 13, border: true, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } };
   const stQty = { fontSize: 13, border: true, numFmt: '#,##0', align: { h: 'center', v: 'center' } };
   const stVal = { fontSize: 13, fill: 'FFD9D9D9', border: true, numFmt: '#,##0.00', align: { h: 'right', v: 'center' } };
@@ -3849,19 +3860,19 @@ function addPlanMemoWordSection(doc, { report, payload = {}, org = {} }) {
 
   sec.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(bodyText, { sizePt: 16 }),
-    { align: 'left', firstLine: 1418, spaceBefore: 60, spaceAfter: 80, line: 276 }
+    { align: 'thai', firstLine: 1418, spaceBefore: 60, spaceAfter: 80, line: 276 }
   ));
 
   planItems.forEach((txt, idx) => {
     sec.blocks.push(DocxDocument.pXml(
       DocxDocument.runXml(`${toThaiDigitsExp(idx + 1)}.${toThaiDigitsExp(txt)}`, { sizePt: 16 }),
-      { align: 'left', leftIndent: 1418, spaceBefore: 20, spaceAfter: 30, line: 270 }
+      { align: 'thai', leftIndent: 1418, spaceBefore: 20, spaceAfter: 30, line: 270 }
     ));
   });
 
   sec.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(closingText, { sizePt: 16 }),
-    { align: 'left', firstLine: 720, spaceBefore: 140, spaceAfter: 120, line: 270 }
+    { align: 'thai', firstLine: 720, spaceBefore: 140, spaceAfter: 120, line: 270 }
   ));
 
   appendMemoSignature(doc, sec, {
@@ -4184,7 +4195,7 @@ function addSalaryWordSections(doc, detail) {
   });
   sec1.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(`ด้วย${orgTitle} ขอเบิกเงินเดือน เงินประจำตำแหน่ง เงิน พ.ต.ส. สำหรับข้าราชการ ประจำเดือน ${monthFull} พ.ศ. ${yearBE} โดยเบิกจ่ายแผนงาน ${payload.budget_plan || 'สาธารณสุข งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข'} ดังนี้`, { sizePt: 16 }),
-    { align: 'left', firstLine: 1418, spaceBefore: 40, spaceAfter: 100, line: 270 }
+    { align: 'thai', firstLine: 1418, spaceBefore: 40, spaceAfter: 100, line: 270 }
   ));
 
   const bNil = { top: 'none', bottom: 'none', left: 'none', right: 'none' };
@@ -4628,7 +4639,7 @@ function exportPayrollReportDocx(detail, { allReports = [], packDetails = null }
     });
     sec.blocks.push(DocxDocument.pXml(
       DocxDocument.runXml(payload.doc_body || r.notes || '', { sizePt: 16 }),
-      { align: 'left', firstLine: 1418, spaceBefore: 60, spaceAfter: 100, line: 270 }
+      { align: 'thai', firstLine: 1418, spaceBefore: 60, spaceAfter: 100, line: 270 }
     ));
     appendMemoSignature(doc, sec, {
       signerName: r.signer?.approver_name || '',
@@ -4781,7 +4792,7 @@ function exportProcurementMemoDocx(proc, org) {
 
   sec.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(`ด้วย${orgTitle} มีความประสงค์ขอจัด${proc.procurement_type || 'ซื้อ/จ้าง'} ${proc.subject || proc.project_name || ''} โดยเบิกจ่ายจากแหล่งงบประมาณ ${proc.funding_source || proc.budget_source || 'เงินบำรุง'} หมวด ${proc.budget_category || '—'} ผู้ขาย/ผู้รับจ้าง ${proc.vendor_name || '—'} ดังรายละเอียดต่อไปนี้`, { sizePt: 16 }),
-    { align: 'left', firstLine: 1418, spaceBefore: 40, spaceAfter: 100, line: 270 }
+    { align: 'thai', firstLine: 1418, spaceBefore: 40, spaceAfter: 100, line: 270 }
   ));
 
   const W = 9354;
@@ -4927,11 +4938,11 @@ function exportLeaveFormDocx(r, org) {
   ));
 
   sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml('ต้นเรื่อง', { sizePt: 16, bold: true }), { firstLine: 1418, spaceBefore: 60, spaceAfter: 20, line: 240 }));
-  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoOrigin), { sizePt: 16 }), { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
+  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoOrigin), { sizePt: 16 }), { align: 'thai', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
   sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml('ข้อเท็จจริง', { sizePt: 16, bold: true }), { firstLine: 1418, spaceBefore: 40, spaceAfter: 20, line: 240 }));
-  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoFacts), { sizePt: 16 }), { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
+  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoFacts), { sizePt: 16 }), { align: 'thai', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
   sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml('ข้อเสนอแนะ/พิจารณา', { sizePt: 16, bold: true }), { firstLine: 1418, spaceBefore: 40, spaceAfter: 20, line: 240 }));
-  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoProposal), { sizePt: 16 }), { align: 'left', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
+  sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(segThaiDocx(memoProposal), { sizePt: 16 }), { align: 'thai', firstLine: 1418, spaceBefore: 0, spaceAfter: 80, line: 240 }));
   sec1.blocks.push(DocxDocument.pXml(DocxDocument.runXml(memoClosing, { sizePt: 16 }), { firstLine: 1418, spaceBefore: 60, spaceAfter: 160, line: 240 }));
 
   const memoSignerName = r.memo_signer_name || r.approver_name || 'นายเอกพล อาจโยธา';
@@ -4968,13 +4979,13 @@ function exportLeaveFormDocx(r, org) {
   sec2.blocks.push(DocxDocument.pXml(DocxDocument.runXml(`เรียน ${formTo}`, { sizePt: 14.5 }), { spaceBefore: 0, spaceAfter: 60, line: 235 }));
   sec2.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(segThaiDocx(`ข้าพเจ้า ${r.staff_name} ตำแหน่ง ${r.staff_position || '—'}${r.staff_level ? ` ระดับ ${r.staff_level}` : ''} สังกัด ${orgTitle} ${parentAgency}`), { sizePt: 14.5 }),
-    { firstLine: 1418, spaceBefore: 0, spaceAfter: 40, line: 235 }
+    { align: 'thai', firstLine: 1418, spaceBefore: 0, spaceAfter: 40, line: 235 }
   ));
 
   if (isVacation) {
     sec2.blocks.push(DocxDocument.pXml(
       DocxDocument.runXml(segThaiDocx(`มีวันลาพักผ่อนสะสม ${toThaiDigits(stats.vacation.carried_over)} วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ${toThaiDigits(stats.vacation.annual_entitled)} วันทำการ รวมเป็น ${toThaiDigits(stats.vacation.total_entitled)} วันทำการ\nขอลาพักผ่อนตั้งแต่วันที่ ${sDate.full} ถึงวันที่ ${eDate.full} รวม ${toThaiDigits(r.day_count)} วัน`), { sizePt: 14.5 }),
-      { spaceBefore: 0, spaceAfter: 40, line: 235 }
+      { align: 'thai', spaceBefore: 0, spaceAfter: 40, line: 235 }
     ));
   } else {
     sec2.blocks.push(DocxDocument.pXml(
@@ -4983,12 +4994,12 @@ function exportLeaveFormDocx(r, org) {
     ));
     sec2.blocks.push(DocxDocument.pXml(
       DocxDocument.runXml(segThaiDocx(`เนื่องจาก ${r.reason || '—'}\nตั้งแต่วันที่ ${sDate.full} ถึงวันที่ ${eDate.full} รวม ${toThaiDigits(r.day_count)} วัน`), { sizePt: 14.5 }),
-      { spaceBefore: 0, spaceAfter: 40, line: 235 }
+      { align: 'thai', spaceBefore: 0, spaceAfter: 40, line: 235 }
     ));
   }
   sec2.blocks.push(DocxDocument.pXml(
     DocxDocument.runXml(segThaiDocx(`ในระหว่างลาสามารถติดต่อข้าพเจ้าได้ที่ ${r.contact_address || '—'} โทรศัพท์ ${toThaiDigits(r.contact_phone || '—')}`), { sizePt: 14.5 }),
-    { firstLine: 1418, spaceBefore: 0, spaceAfter: 140, line: 235 }
+    { align: 'thai', firstLine: 1418, spaceBefore: 0, spaceAfter: 140, line: 235 }
   ));
 
   sec2.blocks.push(DocxDocument.tableXml({
@@ -5141,7 +5152,7 @@ function addGenericTableSheet(wb, {
   if (subtitleNote) {
     ws.setRowHeight(rIdx, 20);
     ws.merge(rIdx, 1, rIdx, nCols);
-    ws.setCell(rIdx, 1, subtitleNote, { fontSize: 13, align: { h: 'left', v: 'center' } });
+    ws.setCell(rIdx, 1, subtitleNote, { fontSize: 13, align: { h: 'thai', v: 'center' } });
     rIdx++;
   }
   const hdrRow = rIdx;
@@ -5164,7 +5175,7 @@ function addGenericTableSheet(wb, {
         fontSize: 13,
         border: true,
         numFmt: isMoney ? '#,##0.00' : 'General',
-        align: { h: isRight ? 'right' : (isCenter ? 'center' : 'left'), v: 'center', wrap: true }
+        align: { h: isRight ? 'right' : (isCenter ? 'center' : 'thai'), v: 'center', wrap: true }
       });
     });
     rIdx++;
@@ -5208,7 +5219,7 @@ function addGenericTableWordSection(doc, {
   if (subtitleNote) {
     sec.blocks.push(DocxDocument.pXml(
       DocxDocument.runXml(subtitleNote, { sizePt: 13 }),
-      { align: 'left', spaceBefore: 0, spaceAfter: 80, line: 230 }
+      { align: 'thai', spaceBefore: 0, spaceAfter: 80, line: 230 }
     ));
   }
   const nCols = Math.max(1, headers.length);
@@ -12164,13 +12175,13 @@ async function renderLeave(container, ctx) {
           <div style="margin-bottom:10px;"><span style="font-weight:700;font-size:17pt;margin-right:8px;">เรียน</span><span>${escThai(memoTo)}</span></div>
 
           <div style="text-indent:2.5cm;font-weight:700;margin:6px 0 2px;">ต้นเรื่อง</div>
-          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:left;">${escThai(memoOrigin)}</p>
+          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:justify;text-justify:inter-cluster;text-align-last:left;">${escThai(memoOrigin)}</p>
 
           <div style="text-indent:2.5cm;font-weight:700;margin:6px 0 2px;">ข้อเท็จจริง</div>
-          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:left;">${escThai(memoFacts)}</p>
+          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:justify;text-justify:inter-cluster;text-align-last:left;">${escThai(memoFacts)}</p>
 
           <div style="text-indent:2.5cm;font-weight:700;margin:6px 0 2px;">ข้อเสนอแนะ/พิจารณา</div>
-          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:left;">${escThai(memoProposal)}</p>
+          <p style="text-indent:2.5cm;margin:0 0 8px;text-align:justify;text-justify:inter-cluster;text-align-last:left;">${escThai(memoProposal)}</p>
 
           <div style="text-indent:2.5cm;margin:6px 0 0;">${escThai(memoClosing)}</div>
 
@@ -12227,10 +12238,10 @@ async function renderLeave(container, ctx) {
           </div>
           <div>เรื่อง ขออนุญาตลาพักผ่อน</div>
           <div style="margin-bottom:8px;">เรียน ${esc(formTo)}</div>
-          <div style="text-indent:2.5cm;">ข้าพเจ้า ${escThai(r.staff_name)} ตำแหน่ง ${escThai(r.staff_position || '—')}${r.staff_level ? ` ระดับ ${escThai(r.staff_level)}` : ''} สังกัด ${escThai(orgName)} ${escThai(parentAgency)}</div>
-          <div>มีวันลาพักผ่อนสะสม ${toThaiDigits(stats.vacation.carried_over)} วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ${toThaiDigits(stats.vacation.annual_entitled)} วันทำการ รวมเป็น ${toThaiDigits(stats.vacation.total_entitled)} วันทำการ</div>
-          <div>ขอลาพักผ่อนตั้งแต่วันที่ ${esc(sDate.full)} ถึงวันที่ ${esc(eDate.full)} รวม ${toThaiDigits(r.day_count)} วัน</div>
-          <div style="text-indent:2.5cm;margin-bottom:14px;">ในระหว่างลาสามารถติดต่อข้าพเจ้าได้ที่ ${escThai(r.contact_address || '—')} โทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
+          <div class="gov-thai-justify" style="text-indent:2.5cm;">ข้าพเจ้า ${escThai(r.staff_name)} ตำแหน่ง ${escThai(r.staff_position || '—')}${r.staff_level ? ` ระดับ ${escThai(r.staff_level)}` : ''} สังกัด ${escThai(orgName)} ${escThai(parentAgency)}</div>
+          <div class="gov-thai-justify">มีวันลาพักผ่อนสะสม ${toThaiDigits(stats.vacation.carried_over)} วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ${toThaiDigits(stats.vacation.annual_entitled)} วันทำการ รวมเป็น ${toThaiDigits(stats.vacation.total_entitled)} วันทำการ</div>
+          <div class="gov-thai-justify">ขอลาพักผ่อนตั้งแต่วันที่ ${esc(sDate.full)} ถึงวันที่ ${esc(eDate.full)} รวม ${toThaiDigits(r.day_count)} วัน</div>
+          <div class="gov-thai-justify" style="text-indent:2.5cm;margin-bottom:14px;">ในระหว่างลาสามารถติดต่อข้าพเจ้าได้ที่ ${escThai(r.contact_address || '—')} โทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
           <div style="width:52%;margin-left:auto;text-align:center;margin-bottom:18px;">
             <div>ขอแสดงความนับถือ</div>
             <div style="height:22px;"></div>
@@ -12270,11 +12281,11 @@ async function renderLeave(container, ctx) {
           </div>
           <div>เรื่อง ขออนุญาต${esc(shortType)}</div>
           <div style="margin-bottom:8px;">เรียน ${esc(formTo)}</div>
-          <div style="text-indent:2.5cm;">ข้าพเจ้า ${escThai(r.staff_name)} ตำแหน่ง ${escThai(r.staff_position || '—')}${r.staff_level ? ` ระดับ ${escThai(r.staff_level)}` : ''} สังกัด ${escThai(orgName)} ${escThai(parentAgency)}</div>
+          <div class="gov-thai-justify" style="text-indent:2.5cm;">ข้าพเจ้า ${escThai(r.staff_name)} ตำแหน่ง ${escThai(r.staff_position || '—')}${r.staff_level ? ` ระดับ ${escThai(r.staff_level)}` : ''} สังกัด ${escThai(orgName)} ${escThai(parentAgency)}</div>
           <div style="margin:6px 0;">ขอลา &nbsp;&nbsp; ${box(r.leave_type === 'ลาป่วย')} ลาป่วย &nbsp;&nbsp;&nbsp;&nbsp; ${box(r.leave_type === 'ลากิจส่วนตัว')} ลากิจส่วนตัว &nbsp;&nbsp;&nbsp;&nbsp; ${box(r.leave_type === 'ลาคลอดบุตร')} ลาคลอดบุตร</div>
-          <div>เนื่องจาก ${escThai(r.reason || '—')}</div>
-          <div>ตั้งแต่วันที่ ${esc(sDate.full)} ถึงวันที่ ${esc(eDate.full)} รวม ${toThaiDigits(r.day_count)} วัน</div>
-          <div style="text-indent:2.5cm;margin-bottom:14px;">ในระหว่างลาสามารถติดต่อข้าพเจ้าได้ที่ ${escThai(r.contact_address || '—')} โทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
+          <div class="gov-thai-justify">เนื่องจาก ${escThai(r.reason || '—')}</div>
+          <div class="gov-thai-justify">ตั้งแต่วันที่ ${esc(sDate.full)} ถึงวันที่ ${esc(eDate.full)} รวม ${toThaiDigits(r.day_count)} วัน</div>
+          <div class="gov-thai-justify" style="text-indent:2.5cm;margin-bottom:14px;">ในระหว่างลาสามารถติดต่อข้าพเจ้าได้ที่ ${escThai(r.contact_address || '—')} โทรศัพท์ ${esc(toThaiDigits(r.contact_phone || '—'))}</div>
           <div style="width:52%;margin-left:auto;text-align:center;margin-bottom:18px;">
             <div>ขอแสดงความนับถือ</div>
             <div style="height:22px;"></div>
@@ -13800,7 +13811,7 @@ function downloadLedgerExcel(sheet) {
     const pNum = Number(price) || 0;
     return `<tr>
       <td style="text-align:center;">${esc(seq)}</td>
-      <td style="text-align:left;">${esc(name)}</td>
+      <td style="text-align:justify;text-justify:inter-cluster;text-align-last:left;">${esc(name)}</td>
       <td style="text-align:center;">${esc(unit)}</td>
       <td style="text-align:center;">${price === '' ? '' : price}</td>
       <td style="text-align:center;">${bf}</td>
