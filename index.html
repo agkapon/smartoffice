@@ -857,6 +857,120 @@ body {
   page-break-inside: avoid;
 }
 
+/* ===== รายงานการรับ - จ่าย เวชภัณฑ์ยาและวัสดุ (ต้นฉบับ รพ.สต.บ้านห้วยอาลัย 100%) ===== */
+.pharm-orig-doc {
+  font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', 'Noto Sans Thai', sans-serif !important;
+  color: #000 !important;
+  background: #fff !important;
+}
+.pharm-orig-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10.5pt;
+  line-height: 1.18;
+}
+.pharm-orig-table thead {
+  display: table-header-group;
+}
+.pharm-orig-table tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.pharm-orig-table .pharm-orig-title-row th {
+  border: none !important;
+  background: #fff !important;
+  color: #000 !important;
+  font-weight: 700;
+  padding: 0 2px;
+  line-height: 1.28;
+}
+.pharm-orig-table .pharm-orig-title-row th.t1 {
+  text-align: center;
+  font-size: 13.5pt;
+}
+.pharm-orig-table .pharm-orig-title-row th.t2,
+.pharm-orig-table .pharm-orig-title-row th.t3 {
+  text-align: center;
+  font-size: 12.5pt;
+}
+.pharm-orig-table .pharm-orig-title-row th.t4 {
+  text-align: left;
+  font-size: 11pt;
+  padding-top: 2px;
+  padding-bottom: 3px;
+}
+.pharm-orig-table .pharm-orig-head-row th {
+  border: 0.7pt solid #000 !important;
+  background: #fff !important;
+  color: #000 !important;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 10pt;
+  padding: 1.2px 1.5px;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+.pharm-orig-table tbody td {
+  border: 0.6pt solid #000 !important;
+  background: #fff !important;
+  color: #000 !important;
+  padding: 1.2px 3px;
+  vertical-align: middle;
+  font-size: 10pt;
+  line-height: 1.14;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pharm-orig-table tbody td.l { text-align: left; padding-left: 4px; }
+.pharm-orig-table tbody td.c { text-align: center; }
+.pharm-orig-table tbody td.r { text-align: right; padding-right: 4px; font-variant-numeric: tabular-nums; }
+.pharm-orig-table tbody tr.pharm-orig-blank-row td {
+  height: 16px;
+}
+.pharm-orig-table tbody tr.pharm-orig-total-row td {
+  border-top: 0.8pt solid #000 !important;
+  border-bottom: 2.5pt double #000 !important;
+  font-weight: 700;
+  font-size: 10pt;
+  padding: 2px 4px;
+}
+.pharm-orig-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 0 6%;
+  font-size: 11pt;
+  line-height: 1.5;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.pharm-orig-sig-left,
+.pharm-orig-sig-right {
+  width: 44%;
+  text-align: center;
+}
+.pharm-orig-prev-tbl {
+  margin: 6px auto 0;
+  border-collapse: collapse;
+  font-size: 11pt;
+  width: 82%;
+}
+.pharm-orig-prev-tbl td {
+  border: none !important;
+  padding: 1px 6px;
+}
+.pharm-orig-prev-tbl td.lbl {
+  text-align: center;
+}
+.pharm-orig-prev-tbl td.val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
   </style>
 </head>
 <body>
@@ -2721,6 +2835,16 @@ async function apiRequest(method, url, body = null) {
     if (b.qty_delta) lot.qty_remaining = Math.max(0, Math.round((lot.qty_remaining + Number(b.qty_delta)) * 100) / 100);
     saveDbState(dbState);
     return { lot };
+  }
+  if (method === 'GET' && pathname === '/api/pharmacy/inventory-ledger') {
+    return { sheets: Array.isArray(dbState.pharmacyLedgerSheets) ? dbState.pharmacyLedgerSheets : null };
+  }
+  if (method === 'PUT' && pathname === '/api/pharmacy/inventory-ledger') {
+    if (Array.isArray(b.sheets)) {
+      dbState.pharmacyLedgerSheets = b.sheets;
+      saveDbState(dbState);
+    }
+    return { ok: true };
   }
   if (method === 'GET' && pathname === '/api/pharmacy/legacy/report') {
     const items = dbState.drugLegacy.map(lb => {
@@ -6181,7 +6305,684 @@ async function renderAssets(container, ctx) {
 return { renderSaraban, renderOrders, renderProcurement, renderSupplies, renderAssets };
 })();
 
+const { PHARMACY_LEDGER_BASELINE } = (() => {
+// ข้อมูลตั้งต้นรายงานการรับ - จ่าย เวชภัณฑ์ยาและวัสดุ (ดึงตรงจากไฟล์ ยา-รพ.สต.ห้วยอาลัย- ต.ค.-2569.xls)
+const PHARMACY_LEDGER_BASELINE = [{"id":"sheet_1","sheetName":"ยาทั่วไป ต.ค. 69","title":"รายงานการรับ - จ่าย เวชภัณฑ์ยา","periodLine":"ประจำเดือน   ตุลาคม  2569","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย  อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":4,"hasRemarkCol":false,"senderName":"( นางสาวน้ำทิพย์ พันเทศ )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุข","senderRole":"ผู้ส่งรายงาน","receiverName":"(นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"","receiverRole":"ผู้รับรายงาน","prevMonthTotal":43111.56,"rows":[["1","Para 500","500's",187,0,0,0],["2","Para 500","500's",200,0,0,0],["3","Para 500","500's",225,0,0,0],["4","Para 500","500's",110,4,0,1],["5","Para325","1000's",240,0,0,0],["6","Para325","1000's",210,1,0,0],["7","Para syr","60ml",8,0,0,0],["8","Para syr","60ml",7.49,0,0,0],["9","Para syr","60ml",12,0,0,0],["10","Para syr","60ml",9,50,50,0],["11","Ibuprofen","500's",370,0,0,0],["12","Ibuprofen","500's",240,0,0,0],["13","Ibuprofen","500's",230,2,0,1],["14","Ibuprofen syr","60ml",10,0,0,0],["15","Ibuprofen syr","60ml",15,0,0,0],["16","Diclofenac 25mg.","1000's",139.15,0,0,0],["17","Diclofenac 25mg.","1000's",132.145,1,1,1],["18","Diclofenac 25mg.","1000's",139.1,0,0,0],["19","Para injec","apm",3.9,10,0,0],["20","CPM","1000's",58.52,0,0,0],["21","CPM","1000's",57,0,0,0],["22","CPM","1000's",55,0,0,0],["23","CPM","500's",35,2,2,1],["24","CPM syr","60ml",7.49,0,0,0],["25","CPM syr","60ml",7,0,0,0],["26","CPM syr","60ml",8.56,50,0,0],["27","Dextromethorphan","1000 tab",315,0,0,0],["28","CPM injec","amp",2.24,0,0,0],["29","CPM injec","amp",5.35,20,10,10],["30","Brompheniramine +phenyl syr 60ml","60ml",18,0,0,0],["31","Adrenaline HCL inj. 10 mg/ml","apm",0,0,0,0],["32","Dexamethasone inj 4 mg/ml","apm",4,0,0,0],["33","GG","500tab",100,4,1,1],["34","GG","500tab",150,0,0,0],["35","Guaifenesin Syr.","60ml",12.84,0,0,0],["36","Guaifenesin Syr.","60ml",14,0,0,0],["37","Guaifenesin Syr.","60ml",13.91,50,0,0],["38","Terbutaline 2.5  mg","1000's",92,0,0,0],["39","Terbutaline 2.5  mg","1000's",210,1,0,1],["40","Terbutaline Syr.","60ml",8.56,0,0,0],["41","Terbutaline Syr.","60ml",12.6,20,0,0],["42","salbutamol 0.5% solution 20ml","20ml",40,0,0,0],["43","Ammonia spirit","450ml",149.8,1,0,0],["44","M. carminative","180ml",12,0,0,0],["45","M. carminative","180ml",16.05,40,40,20],["46","Simethicone susp.Drop 40 mg/0.6ml","15ml",24,12,0,0],["47","Sodium bicarbonate 300 mg","1000's",78,0,0,0],["48","Sodium bicarbonate syr.","60ml",6,0,0,0],["49","Aluminium Hydroxide tab","1000's",350,0,0,0],["50","Antacid susp. (ED)","240ml",20,0,0,0],["51","Antacid susp. (ED)","240ml",18,0,0,0],["52","Antacid susp. (ED)","240ml",16,70,60,50],["53","Antacid susp. (ED)","240ml",15.1,0,0,0],["54","Omeprazole cap","100's",55,10,5,4],["55","Omeprazole cap","100's",50,0,0,0],["56","Omeprazole inject.40 mg","vial",12.35,0,0,0],["57","Omeprazole inject.40 mg","vial",12.18,8,4,6],["58","Ranitidine inj.","amp",4,0,0,0],["59","Dimenthydrinate tab 50mg.","1000's",175,0,0,0],["60","Dimenthydrinate tab 50mg.","1000's",170,1,0,0],["61","Domperidone susp. 1 mg/ 1 ml.","30 ml.",6,20,0,0],["62","Domperidone tab 10mg","1000's",200,0,0,0],["63","Domperidone tab 10mg","1000's",320,1,0,0],["64","Dimenthydrinate inj.","amp",4,20,0,0],["65","Hyoscin -N -butybromine inj.","amp",10.25,20,0,0],["66","tramadol inj. 100mg/2ml","amp",6,20,0,0],["67","M.O.M. หรือ Senokot/มะขามแขก/ยาชง","60 ml.",5,0,0,0],["68","M.O.M.","60 ml.",7.49,0,0,0],["69","M.O.M.","60 ml.",10.17,10,0,0],["70","Unison ผู้ใหญ่","100 ml.",16,10,0,0],["71","Unison","100 ml.",17,0,0,0],["72","O.R.S.","100 ซอง",85.6,2,1,1],["73","O.R.S.","100 ซอง",180,0,0,0],["74","MTV.Tab","1000's",190,0,0,0],["75","MTV.Tab","1000's",210,0,0,0],["76","MTV.Tab","1000's",208.65,0,0,0],["77","MTV.Tab","1000's",256.8,1,0,0],["78","MTV.Syr","60 ml.",14.9,0,0,0],["79","MTV.Syr","60 ml.",14.76,0,0,0],["80","MTV.Syr","60 ml.",15,0,0,0],["81","MTV.Syr","60 ml.",14.6,0,0,0],["82","Vitamin b complex","1000's",190,0,0,0],["83","Vitamin b complex","1000's",120.62,0,0,0],["84","Vitamin b complex","1000's",132.68,0,0,0],["85","Vitamin b complex","1000's",249.31,1,0,0],["86","Calcium carbonate 1000 mg","500's",181.9,0,0,0],["87","Calcium carbonate 1000 mg","100's",27.51,0,0,0],["88","Calcium carbonate 1000 mg","100's",38.52,10,0,0],["89","Triferdine tab","30's",25,0,0,0],["90","Triferdine tab","30's",38.52,40,0,0],["91","Albendazole tab 200 mg.","50's",150,0,0,0],["92","Albendazole tab 200 mg.","50's",165,2,0,1],["93","Albendazole susp. 20 mg./ml","20 ml.",14.45,10,0,0],["94","Ferrus Fumarate 200 mg.","1000's",180,2,0,0],["95","Folic acid 5 mg.","1000's",200,0,0,0],["96","Folic acid 5 mg.","1000's",165,0,0,0],["97","Folic acid 5 mg.","1000's",150,1,0,0],["98","Amoxicillin capsul 500 mg.","500's",650,0,0,0],["99","Amoxicillin capsul 500 mg.","500's",850.65,0,0,0],["100","Amoxicillin capsul 500 mg.","500's",855,0,0,0],["101","Amoxicillin capsul 500 mg.","500's",630,0,0,0],["102","Amoxicillin capsul 500 mg.","500's",535,1,0,0],["103","Amoxicillin dry syrup 125 mg./5ml","60 ml.",12,0,0,0],["104","Amoxicillin dry syrup 125 mg./5ml","60 ml.",11.9,10,0,0],["105","Roxithromycin 150 mg.","500's",358.45,0,0,0],["106","Roxithromycin 150 mg.","500's",428,0,0,0],["107","Roxithromycin 150 mg.","100's",90,1,0,0],["108","Erythromycin dry syr","60 ml.",13,0,0,0],["109","Erythromycin dry syr","60 ml.",15,1,0,0],["110","Erythromycin dry syr","60 ml.",18.32,9,0,0],["111","Dicloxacillin 250 mg.","500's",530,0,0,0],["112","Dicloxacillin 250 mg.","500's",551.05,0,0,0],["113","Dicloxacillin 250 mg.","500's",555,1,0,0],["114","Dicloxacillin dyr syr 125 mg. /5 ml.","60 ml.",18.32,20,0,0],["115","Norfloxacin 400 mg.","500's",600,1,0,0],["116","Clotrimoxazole susp","60 ml.",9.6,0,0,0],["117","Clotrimoxazole tab","1000's",500,0,0,0],["118","Betamethason valerate cream 0.1%","450 gm.",320,0,0,0],["119","beta Cr. 5 g","","",0,0,0],["120","Betamethason valerate cream 0.1%","tube",8,0,0,0],["121","Betamethason valerate cream 0.1%","tube",8.56,30,0,0],["122","Clotrimazole Vg. Tab","6's",8.125,0,0,0],["123","Clotrimazole Vg. Tab","6's",10,0,0,0],["124","Clotrimazole Vg. Tab","6's",8.4,25,0,0],["125","Clotrimazole cream","5 gm.",5.42,0,0,0],["126","Clotrimazole cream","5 gm.",6.9,0,0,0],["","Clotrimazole cream","5 gm.",5,0,24,12],["127","Calamine lotion 15%","60 ml.",14.98,40,0,0],["128","Calamine lotion 15%","60 ml.",10,0,0,0],["129","Methyl salicylate 25% cream (Balm)","30 mg.",11.84,0,0,0],["130","Methyl salicylate 25% cream (Balm)","30 mg.",12,0,0,0],["131","Methyl salicylate 25% cream (Balm)","30 mg.",11,0,0,0],["132","Methyl salicylate 25% cream (Balm)","30 mg.",9,0,0,0],["133","Methyl salicylate 25% cream (Balm)","30 mg.",9.5,150,50,100],["134","Silversulfadiazine 1 %","500 g",321,0,0,0],["135","Benzyl benzoate 450 ml","450 ml.",34.29,0,0,0],["136","Chloramphenicol eye ointment","5 gm.",13.45,0,0,0],["137","Chloramphenicol eye ointment","5 gm.",16.4,30,0,0],["138","Antazolin HCL+Tetrahydrozolin","bottle",8.56,0,0,0],["139","Antazolin HCL+Tetrahydrozolin","bottle",10.16,0,0,0],["140","Antazolin HCL+Tetrahydrozolin","bottle",15.1,0,0,0],["141","Antazolin HCL+Tetrahydrozolin","bottle",15,0,0,0],["142","Antazolin HCL+Tetrahydrozolin","bottle",10.7,36,12,0],["143","Chloramphenicol eye / ear drop","หลอด",16.4,0,0,0],["144","artificial tear น้ำตาเทียม","หลอด",18,0,0,0],["145","artificial tear น้ำตาเทียม","หลอด",17,30,20,0],["146","Chloramphenicol eye  drop","bottle",13,0,0,0],["147","Chloramphenicol eye  drop","bottle",14,0,0,0],["148","Chloramphenicol eye  drop","bottle",19,0,0,0],["149","Dexamethasone +Neomycin Eye/Ear drop","bottle",11.77,0,0,0],["150","Lidocain HCL 2%","20 ml.",34.12,0,0,0],["151","urea cream 10% 30g","30gm",34,0,0,0],["152","Lidocain HCL 2%","20 ml.",32.1,0,0,0],["153","Lidocain HCL 2%","20 ml.",70.62,0,0,0],["154","Ethyl alcohol 95%","450ml",40,0,0,0],["155","Ethyl alcohol 95%","450ml",42,1,0,0],["156","Ethyl alcohol 70%","450 ml.",27.82,6,0,0],["157","Prednisolone cream 5 g","5 gm.",5.35,0,0,0],["158","Triamcinolone Cream 0.02%","5 gm.",5.5,36,0,0],["159","TA 0.1%  oral past cream","50'.",150,0,0,0],["160","Povidon -iodine solution 10%","450 ml.",82,0,0,0],["161","Povidon -iodine solution 10%","450 ml.",107,4,0,0],["162","Chlorhexidine gluconate scrub 4%","5,000 ml.",561,0,0,0],["163","Chlorhexidine gluconate scrub 4%","5,000 ml.",560.68,0,0,0],["164","Chlorhexidine gluconate scrub 4%","500 ml.",96.3,3,2,0],["165","Ethyl alcohol 95%","450 ml.",0,0,0,0],["166","Metoclopramide inj 10mg/2ml","2 ml.",3.21,0,0,0],["167","Metoclopramide inj 10mg/2ml","2 ml.",5.35,0,0,0],["168","Metoclopramide inj 10mg/2ml","2 ml.",6.42,20,0,0],["169","Medroxyprogesterone actate inj.","3 ml.",8,50,20,20],["170","ยาเม็ดคุมกำเนิด","28's",315,0,0,0],["171","ยาเม็ดคุมกำเนิด","28's",275,3,2,1],["172","Glucose 50% in 20 ml. inj.","amp",6,0,0,0],["173","Glucose 50% in 20 ml. inj.","amp",6.6,0,0,0],["174","0.9% N.S.S. 100 ml.","100 ml.",12.4,0,0,0],["175","0.9% N.S.S. 100 ml.","100 ml.",14,20,0,0],["176","0.9% N.S.S. 100 ml.","100 ml.",7.25,0,0,0],["177","0.9% N.S.S. 100 ml.","100 ml.",9,5,0,0],["178","D5%N/2 1000 ml.","1,000 ml.",29.5,0,0,0],["179","D5%N/2 1000 ml.","1,000 ml.",26,6,0,0],["180","0.9% N.S.S. 1000 ml.","1,000 ml.",27,0,0,0],["181","N.S.S. Inj 1000 ml","1,000 ml.",26,0,0,0],["182","N.S.S. Inj 1000 ml","1,000 ml.",22.5,2,0,0],["183","N.S.S. Inj 1000 ml","1,000 ml.",20,2,0,0],["184","N.S.S. Irrigate 1000 ml","1,000 ml.",22.47,0,0,0],["185","N.S.S. Irrigate 1000 ml","1,000 ml.",26,0,0,0],["186","N.S.S. Irrigate 1000 ml","1,000 ml.",20,0,0,0],["187","N.S.S. Irrigate 1000 ml","1,000 ml.",24,0,0,0],["188","N.S.S. Irrigate 1000 ml","1,000 ml.",29,20,20,10],["189","Dextrose 50% Inj 50 ml","20 ml.",16.53,0,0,0],["190","Dextrose 50% Inj 50 ml","20 ml.",15.9,0,0,0],["191","Dextrose 50% Inj 50 ml","20 ml.",16.5,10,10,10],["192","Water for inj. 100 ml.","100 ml.",14,0,0,0],["193","sterile water for inj. 100 ml.","100 ml.",13,0,0,0],["194","sterile water for inj. 100 ml.","100 ml.",12.5,0,0,0],["195","sterile water for inj. 100 ml.","100 ml.",14,15,0,0],["196","D5%N/3 500 ml.","500 ml.",25,3,0,0],["197","RLS","500 ml.",34,0,0,0],["198","D5%NSS 1,000 ml.","1,000 ml.",29.5,5,0,0],["199","ยาแก้ไอมะขามป้อม","bottle",7,0,0,0],["200","ยาแก้ไอมะขามป้อม","bottle",15.5,0,0,0],["201","ยาแก้ไอมะขามป้อม","bottle",15,0,0,0],["202","ยาแก้ไอมะขามป้อม","bottle",14,96,0,24],["203","ยาอมมะแว้ง","1x400's",88.81,0,0,0],["204","ยาอมมะแว้ง","1x400's",88.8,0,0,0],["205","ยาอมมะแว้ง","1x400's",80,4,0,1],["206","ยาระบายมะขามแขก","1x200's",80,3,0,0],["207","ขมิ้นชัน แคปซูล","1x100's",80,0,0,0],["208","ขมิ้นชัน แคปซูล","1x100's",78.11,6,2,3],["209","เพชรสังฆาต","100'c",80,2,0,0],["210","ประสะไพล","100,s",90,1,0,0],["211","ฟ้าทะลายโจร แคปซูล","1x100's",90,0,0,0],["212","ฟ้าทะลายโจร แคปซูล","1x100's",350,5,0,2],["213","ครีมพญายอ","1's",18,0,0,0],["214","ครีมพญายอ","1's",11,12,0,0],["215","เถาวัลย์เปรียง","1x100's",80,1,1,0],["216","ครีมไพล","หลอด",0,0,0,0],["217","น้ำมันไพล","1's",40,0,0,0],["218","น้ำมันไพล","1's",22,36,0,0],["219","ยาทิงเจอร์เสลดพังพอน","1's",0,0,0,0],["220","ชาชงหญ้าหนวดแมว","1's",0,0,0,0],["221","ชาชงหญ้าดอกขาว","1's",0,0,0,0],["222","allopurinol tab 100 mg","500's",224.7,0,0,0],["223","allopurinol tab 100 mg","500's",235.4,0,0,0],["224","Amlodipine 5 mg. tab","100's",38.52,30,0,0],["225","ASA 81 mg.","1,000's",159.14,0,0,0],["226","ASA 81 mg.","1,000's",162,0,0,0],["227","ASA 81 mg.","1,000's",150.87,0,0,0],["228","ASA 81 mg.","1,000's",140.71,0,0,0],["229","ASA 81 mg.","1,000's",150.71,2,0,0],["230","Atenolol 50 mg.","1000's",200,0,0,0],["231","Atorvastatin tab 40mg","30's",38.52,0,0,0],["232","Atorvastatin tab 40mg","30's",35.8,0,0,0],["233","Atorvastatin tab 40mg","30's",34,80,0,10],["234","colchicine tab 0.6 mg","500's",135,0,0,0],["235","cochicine tab 0.6 mg","500's",192.6,0,0,0],["236","carvedilol 6.25 mg","100's",135.89,2,0,0],["237","Enalapril 20 mg.","1000's",460,0,0,0],["238","Enalapril 20 mg.","1000's",390,0,0,0],["239","Enalapril 20 mg.","1000's",320,1,0,0],["240","Enalapril 5 mg.","1,000's",220,0,0,0],["241","Enalapril 5 mg.","1,000's",230,0,0,0],["242","Enalapril 5 mg.","1,000's",170,1,0,0],["243","Furosemide 40 mg.","500's",140.07,0,0,0],["244","Furosemide 40 mg.","500's",139.1,0,0,0],["245","Furosemide 40 mg.","500's",155.15,0,0,0],["246","Gemfibrozil 600 mg.","100's",97,12,0,0],["247","Gemfibrozil 600 mg.","500's",450,0,0,0],["248","Gemfibrozil 600 mg.","500's",490,0,0,0],["249","Glipizide 5 mg.","500's",60,0,0,0],["250","Glipizide 5 mg.","500's",53.5,0,0,0],["251","Glipizide 5 mg.","500's",53,0,0,0],["252","Glipizide 5 mg.","500's",50,6,0,0],["253","Glibenclamide 5 mg.","500's",170,0,0,0],["254","HCTZ 50 mg.","500's",126.45,0,0,0],["255","HCTZ 50 mg.","500's",190,1,0,0],["256","Lorsatan 50 mg.","300's",214,6,0,0],["257","Metformine 500 mg.","500's",107,0,0,0],["258","Metformine 500 mg.","500's",175,0,0,0],["259","Metformine 500 mg.","500's",25,0,0,0],["260","Metformine 500 mg.","500's",23,0,0,0],["261","Methyldopa 250 mg.","500's",620,0,0,0],["262","Methyldopa 250 mg.","500's",700,0,0,0],["263","Methyldopa 250 mg.","500's",650,1,0,0],["264","Metoprolol tab 100 mg.","500's",225,4,0,0],["265","Pioglitazone 30 mg tab","100's",57,0,0,0],["266","Pioglitazone 30 mg tab","100's",56,0,0,0],["267","Pioglitazone 30 mg tab","100's",58.85,0,0,0],["268","Pioglitazone 30 mg tab","100's",50,10,0,0],["269","Propanolol 10 mg. tab","500's",123,0,0,0],["270","Propanolol 10 mg. tab","500's",125,2,0,0],["271","Simvastatin 20 mg.","100's",48.15,30,0,0],["272","Spironolactone 25 mg.","500's",76,0,0,0],["273","Spironolactone 25 mg.","500's",360,0,0,0],["274","Spironolactone 25 mg.","500's",330,2,0,0],["275","Ventolin MDI 100 mcg.","1's",0,0,0,0],["276","Doxazocin 2 mg","1000's",210,0,0,0],["277","Doxazocin 2 mg","1000's",190,0,0,0],["278","Doxazocin 2 mg","1000's",188,0,0,0],["279","Doxazocin 2 mg","1000's",200,2,0,0],["280","Hydralazine 25 mg","500's",170,0,0,0],["281","Hydralazine 25 mg","500's",167,0,0,0],["282","Hydralazine 25 mg","500's",144,4,0,0],["283","แอลกอฮอล์เจล Solution","bottle",59.92,0,0,0],["284","ferrus Fumarate 15 ml Syr","bottle",25,12,0,12],["","ferrus Fumarate 15 ml Syr","bottle",28,0,24,0],["285","ขวด 60ml","bottle",1.5,0,0,0],["286","ขวด 60ml","bottle",2.75,0,0,0],["287","ขวด 60ml","bottle",2.4,100,0,0],["288","Fenoterol","pcs",92,0,0,0],["289","sodamint","tab",78,1,0,0],["290","สติ๊กเกอร์เทอร์มอลพิมพ์ฉลากยา","pcs",0.24,1000,1000,0],["291","clopidogrel tab 75 mg","100's",204.37,0,0,0],["292","clopidogrel tab 75 mg","100's",208.65,0,0,0],["293","clopidogrel tab 75 mg","100's",300,2,0,0],["294","Dicyclomine 10 mg","1000's",450,1,0,0],["295","Hydroxyzine 10 mg","1000's",180,1,0,0],["296","Manidipine 20 mg","100's","",0,0,0],["297","Manidipine 20 mg","100's",120,2,0,0],["298","สติ๊กเกอร์แบบเขียน (วัสดุห้องยา)","pcs",0.28,0,0,0],["299","ลูกประคบสมุนไพร","pcs",50,0,0,0],["300","dt SD Inj 0.5 ml.","Vial",30,0,5,3]]},{"id":"sheet_2","sheetName":"วัสดุและครุภัณฑ์ทางการแพทย์","title":"รายงานการรับ - จ่าย วัสดุและครุภัณฑ์ทางการแพทย์","periodLine":"ประจำเดือน  ตุลาคม  2569","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":2,"hasRemarkCol":false,"senderName":"( นางสาวน้ำทิพย์ พันเทศ )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุข","senderRole":"ผู้ส่งรายงาน","receiverName":"(นายเอกพล  อาจโยธา )","receiverPos":"ตำแหน่งพยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":16347.81,"rows":[["1","Autoclave tape","ม้วน",64.2,0,0,0],["2","Autoclave tape","ม้วน",58.85,0,0,0],["3","Autoclave tape","ม้วน",53.5,0,0,0],["4","Autoclave tape","ม้วน",52.43,2,0,0],["5","Blade No 11","กล่อง",260,0,0,0],["6","Blade No 11","กล่อง",235,0,0,0],["7","Blade No 11","กล่อง",223,1,0,0],["8","Disp.Syring 1  ml W/N","กล่อง",203.3,0,0,0],["9","Disp.Syring 1  ml W/N","กล่อง",119,3,0,0],["10","Disp.Syring 3  ml","กล่อง",112.35,0,0,0],["11","Disp.Syring 3  ml","กล่อง",107,1,0,0],["12","Disp.Syring 3  ml","กล่อง",114.49,1,0,0],["13","Disp.Syring 5  ml","กล่อง",128.4,0,0,0],["14","Disp.Syring 5  ml","กล่อง",117,0,0,0],["15","Disp.Syring 5  ml","กล่อง",128,0,0,0],["16","Disp.Syring 5  ml","กล่อง",119,2,0,0],["","Disp.Syring 5  ml","กล่อง",112,0,2,0],["17","Disp.Syring 10  ml W/N","กล่อง",181.9,1,0,0],["18","Disp.Syring 10  ml W/N","กล่อง",179.76,0,0,0],["19","Disp.Syring 10  ml W/N","กล่อง",167.99,0,0,0],["20","Disp.Syring 10  ml W/N","กล่อง",189.39,1,0,0],["21","Disp.Syring 20  ml W/N","กล่อง",174,0,0,0],["22","Disp.Syring 20  ml W/N","กล่อง",187.5,0,0,0],["23","Disp.Syring 20  ml W/N","กล่อง",190,1,0,0],["24","Disp.Needle No 18 [1.5\"]","กล่อง",53.5,0,0,0],["25","Disp.Needle No 18 [1.5\"]","กล่อง",51.36,1,0,0],["26","Disp.Needle No 18 [1.5\"]","กล่อง",48.15,0,0,0],["27","Disp.Needle No 18 [1.5\"]","กล่อง",50.25,1,0,0],["28","Disp.Needle No 20 [1.5\"]","กล่อง",48.15,0,0,0],["29","Disp.Needle No 20 [1.5\"]","กล่อง",51.36,2,0,0],["30","Disp.Needle No 23 [1\"]","กล่อง",44.94,5,0,0],["31","Disp.Needle No 23 [1\"]","กล่อง",46.01,0,0,0],["32","Disp.Needle No 23 [1.5\"]","กล่อง",44.94,2,0,0],["33","Disp.Needle No 23 [1.5\"]","กล่อง",46.01,0,0,0],["34","Disp.Needle No 24 [1\"]","กล่อง",44.94,0,0,0],["35","Disp.Needle No 24 [1\"]","กล่อง",46.01,4,0,0],["36","Disp.Needle No 24 [1.5\"]","กล่อง",48.15,0,0,0],["37","Disp.Needle No 24 [1.5\"]","กล่อง",44.94,3,0,0],["38","Disp.Needle No 24 [1.5\"]","กล่อง",46.01,0,0,0],["39","Disp.Needle No 25 [1\"]","กล่อง",44.94,3,0,0],["40","Disp.Needle No 27 [1\"]","กล่อง",44.94,3,0,0],["41","Disp.Needle No 27 [1\"]","กล่อง",46.01,0,0,0],["42","Disp.Needle No 27 [1/2\"]","กล่อง",48.15,0,0,0],["43","Disp.Needle No 27 [1/2\"]","กล่อง",46.01,1,0,0],["44","Disp.Needle No 27 [1/2\"]","กล่อง",44.94,2,0,0],["45","Exam glove size xs","กล่อง",90,0,0,0],["46","Exam glove size xs","กล่อง",135,0,0,0],["47","Exam glove size xs","กล่อง",78,0,0,0],["48","Exam glove size xs","กล่อง",70.25,0,0,0],["49","Exam glove size xs","กล่อง",84.53,1,0,1],["50","Exam glove size xs","กล่อง",79.75,4,0,0],["51","Exam glove size S","กล่อง",110,0,0,0],["52","Exam glove size S","กล่อง",78,0,0,0],["53","Exam glove size S","กล่อง",70.25,0,0,0],["54","Exam glove size S","กล่อง",90,0,0,0],["55","Exam glove size S","กล่อง",84.53,2,0,0],["56","Exam glove size S","กล่อง",79.75,5,0,0],["57","Exam glove size M","กล่อง",77,0,0,0],["58","Exam glove size M","กล่อง",70.25,0,0,0],["59","Exam glove size M","กล่อง",90,3,0,2],["60","Exam glove size L","กล่อง",70.25,0,0,0],["61","Exam glove size L","กล่อง",135,0,0,0],["62","Exam glove size L","กล่อง",90,6,0,0],["63","Elastic bandage [3\"]","โหล",140,0,0,0],["64","Elastic bandage [3\"]","โหล",144,1,0,0],["65","Elastic bandage [3\"]","โหล",150,1,0,0],["66","Elastic bandage [4\"]","โหล",200,2,0,1],["67","Elastic bandage [4\"]","โหล",192,0,0,0],["68","Elastic bandage [6\"]","โหล",270,0,0,0],["69","Elastic bandage [6\"]","โหล",280,0,0,0],["70","Elastic bandage [6\"]","โหล",300,1,0,0],["71","Gauze bandage [3\"]","โหล",46,0,0,0],["72","Gauze bandage [3\"]","โหล",45.5,0,0,0],["73","Gauze bandage [3\"]","โหล",57,0,0,0],["74","Gauze bandage [3\"]","โหล",46.5,2,0,0],["75","Gauze bandage [4\"]","โหล",60,0,0,0],["76","Gauze bandage [4\"]","โหล",67,0,0,0],["77","Gauze bandage [4\"]","โหล",59,2,0,0],["78","Gauze bandage [6\"]","โหล",60.99,0,0,0],["79","Gauze bandage [6\"]","โหล",85,2,0,0],["80","Gauze 36\"x100 หลา","ม้วน",715,0,0,0],["81","Gauze 36\"x100 หลา","ม้วน",620,0,0,0],["82","Gauze 36\"x100 หลา","ม้วน",700,1,0,0],["83","Gauze 3\"x4\"","ห่อ",55,0,0,0],["84","Gauze 3\"x4\"","ห่อ",50,0,0,0],["85","Gauze 3\"x4\"","ห่อ",7,0,0,0],["86","Gauze 3\"x4\"","ห่อ",47.5,0,0,0],["87","K-Y jelly","ซอง",6.2,0,0,0],["88","K-Y jelly","ซอง",3.5,10,0,0],["89","N-95","ชิ้น",35,0,0,0],["90","Mask Disp.","กล่อง",45.32,0,0,0],["91","Mask Disp.","กล่อง",40,3,0,0],["92","Mask Disp.","กล่อง",35,4,0,0],["93","Mask c bag เด็ก","ชิ้น",50,0,0,0],["94","Mask c bag ผู้ใหญ่","ชิ้น",50,0,0,0],["95","Mask c bag เด็ก","ชิ้น",40,0,0,0],["96","Mask c bag ผู้ใหญ่","ชิ้น",40,0,0,0],["97","Mask N95 3M","กล่อง",80,0,0,0],["98","Medicut No 20","กล่อง",437.5,0,0,0],["99","Medicut No 20","กล่อง",439,1,0,0],["100","Medicut No 22","กล่อง",428,2,0,0],["101","Medicut No 24","กล่อง",428,1,0,0],["102","Neopore พลาสเตอร์ใส 1 นิ้ว","ม้วน",254.13,2,0,0],["103","Neopore พลาสเตอร์ใส 1 นิ้ว","ม้วน",267.5,0,0,0],["104","Neopore พลาสเตอร์ใส 1/2 นิ้ว","ม้วน",189.6,0,0,0],["105","Neopore พลาสเตอร์ใส 1/2 นิ้ว","ม้วน",213.6,0,0,0],["106","Neopore พลาสเตอร์ใส 1/2 นิ้ว","ม้วน",254.13,1,0,0],["107","Micropore 1.25  ซม.","กล่อง",426.93,0,0,0],["108","Micropore 1.25  ซม.","กล่อง",325.28,1,0,0],["109","Nylon 2/0 ติดเข็ม","โหล",460,1,0,0],["110","Nylon 3/0 ติดเข็ม","โหล",460,0,0,0],["111","Nylon 3/0 ติดเข็ม","โหล",420,1,0,0],["112","Nylon 4/0 ติดเข็ม","โหล",460,0,0,0],["113","Nylon 5/0 ติดเข็ม","โหล",460,1,0,0],["114","Set microdrip","set",12.84,10,0,0],["115","Set IV (macrodrip)","set",8.56,20,0,0],["116","Sterile glove No 6.5","กล่อง",750,0,0,0],["117","Sterile glove No 6.5","กล่อง",550,0,0,0],["118","Sterile glove No 6.5","กล่อง",700,1,0,0],["119","Sterile glove No 6.5","กล่อง",650,0,0,0],["120","Sterile glove No 7","กล่อง",550,0,0,0],["121","Sterile glove No 7","กล่อง",750,0,0,0],["122","Sterile glove No 7","กล่อง",700,1,0,0],["123","Sterile glove No 7.5","กล่อง",550,0,0,0],["124","Sterile glove No 7.5","กล่อง",750,0,0,0],["125","Sterile glove No 7.5","กล่อง",700,0,0,0],["126","Sterile glove No 7.5","กล่อง",650,1,0,0],["127","Silk 0  ติดเข็ม","โหล",535,0,0,0],["128","Silk 2/0  ติดเข็ม","โหล",535,0,0,0],["129","Silk 3/0  ติดเข็ม","โหล",535,1,0,0],["130","Silk 5/0  ติดเข็ม","โหล",535,1,0,0],["131","สำลี (450 g.)","ม้วน",65,0,0,0],["132","สำลี (450 g.)","ม้วน",110,2,0,0],["133","สำลีก้อน (0.35 g.)","ห่อ",115,0,0,0],["134","สำลีก้อน (0.35 g.)","ห่อ",65,0,0,0],["135","สำลีก้อน (0.35 g.)","ห่อ",110,0,0,0],["136","สำลีก้อน (0.35 g.)","ห่อ",100,0,0,0],["137","สำลีก้อน (0.35 g.)","ห่อ",95,2,0,0],["138","สำลีก้อน (1.4 g.)","ห่อ",115,0,0,0],["139","สำลีก้อน (1.4 g.)","ห่อ",110,0,0,0],["140","สำลีก้อน (1.4 g.)","ห่อ",100,2,0,0],["141","สำลีชุบแอลกอฮอล์","แพค",6,0,0,0],["142","สำลีชุบแอลกอฮอล์","แพค",2.85,50,0,0],["143","ขวดแก้วปากกว้างสีขาว 125  มล.","ใบ",50,0,0,0],["144","ขวดแก้วปากกว้างสีชา 125  มล.","ใบ",50,0,0,0],["145","sterigate","ชิ้น",4.066,0,0,0],["146","sterigate","ชิ้น",3.8627,0,0,0],["147","sterigate","ชิ้น",4.28,0,0,0],["148","sterigate","ชิ้น",4.07,0,0,0],["149","sterigate","ชิ้น",4.19,0,0,0],["150","ปรอท","อัน",252,0,0,0],["151","foley cath…10…","ชิ้น",16,10,0,0],["152","foley cath…14…","ชิ้น",22,0,0,0],["153","foley cath…14…","ชิ้น",16,0,0,0],["154","foley cath…16…","ชิ้น",22,0,0,0],["155","foley cath…16…","ชิ้น",16,10,0,0],["156","foley cath…18…","ชิ้น",16,0,0,0],["157","urine bag","ถุง",13,0,0,0],["158","urine bag","ถุง",15,0,0,0],["159","urine bag","ถุง",14.5,0,0,0],["160","urine bag","ถุง",14,10,0,5],["161","ถุงอบแก๊ส 2\"","ม้วน",400,0,0,0],["162","ถุงอบแก๊ส 3\"","ม้วน",550,0,0,0],["163","ถุงอบแก๊ส 4\"","ม้วน",700,0,0,0],["164","ถุงอบแก๊ส 6\"","ม้วน",950,0,0,0],["165","ถุงอบแก๊ส 6\"","ม้วน",1500,0,0,0],["166","ไม้pap","กล่อง",150,0,0,0],["167","ชุดทำแผล","ชุด",6.5,0,0,0],["168","ผลิตภัณฑ์เอ็นไซม์ทำความสะอาดเครื่องมือ","ถัง",2450,0,0,0],["169","ผลิตภัณฑ์เอ็นไซม์ทำความสะอาดเครื่องมือ","ถัง",3000,0,0,0],["170","ชุด PPE","ตัว",11,0,0,0],["171","Face shield","ชิ้น",35,0,0,0],["172","Leg cover","คู่",18.5,0,0,0],["173","เสื้อพลาสติกกันเปื้อน","ตัว",14,0,0,0],["174","NG tube no.14","เส้น",7.48,0,0,0],["175","NG tube no.16","เส้น",7.48,0,0,0],["176","syring ball No.1","ชิ้น",65,0,0,0],["177","แมทเซทบอมม์ 14 ซม.","ตัว",380,0,0,0],["178","forcep none tooth","ตัว",160,0,0,0],["179","forcep with tooth","ตัว",180,0,0,0],["180","กรรไกรตัดไหมตรงแหลม 13 cm","ตัว",380,0,0,0],["181","ครอกโคไดล์ฟลอเวฟ 14 cm","ตัว",1500,0,0,0],["182","เสื้อกาวน์กันน้ำ2ชั้นสีเขียว","ตัว",1600,0,0,0],["183","ชุดทำแผล","ชิ้น",6.5,0,0,0],["184","ขวด 60 ml","ขวด",1.5,0,0,0],["185","ขวด 30 ml","ขวด",1.2,0,0,0],["186","ซองซิปใส 6x8 ซม.","100 ใบ",140,0,0,0],["187","ซองซิปใส 8x12 ซม.","100 ใบ",162,0,0,0],["188","ซองซิปใส 10x15 ซม.","100 ใบ",140,0,0,0],["189","ซองซิปสีชาอ่อน 8x12 ซม.","ขวด 60 ml",160.01,0,0,0],["190","ตลับพลาสติกใส่ยาครีม สีชมพู","ตลับ",1.5,0,0,0],["191","ตลับพลาสติกใส่ยาครีม สีครีม","ตลับ",1.5,0,0,0],["192","ตลับพลาสติกใส่ยาครีม สีฟ้าขาว","ตลับ",1,0,0,0],["193","ถุงหิ้ว  6x12","100 ใบ",45,0,0,0],["194","ถุงหิ้ว  8x16","100 ใบ",880,0,0,0],["195","สติ๊กเกอร์  เปิดใช้ยา","5000ดวง",0,0,0,0],["196","สติ๊กเกอร์  ยาน้ำ","2500ดวง",700,0,0,0],["197","สติ๊กเกอร์  ยาเม็ด","2500ดวง",700,0,0,0],["198","สติ๊กเกอร์ ติดฉลากยา","1000ดวง",0.24,0,0,0],["199","สติ๊กเกอร์เทอร์มอล","2000ดวง",0.24,0,0,0],["200","ซองซิปยาพารา  10x15 ซม.","100 ใบ",10,0,0,0],["201","Set IV (macrodrip)","ชุด",70,0,0,0],["202","ชุดพ่นยาเด็ก","เส้น",15,0,0,0],["203","ชุดพ่นยาเด็ก","ชุด",40,0,0,0],["204","ชุดพ่นยาผู้ใหญ่","ชุด",40,0,0,0],["205","สายยางอ๊อกซิเจน canular","ชิ้น",50,0,0,0],["206","สายยางอ๊อกซิเจน canular เด็ก","ชุด",50,0,0,0],["207","mask c bag เด็ก","เส้น",2.7,0,0,0],["208","mask c bag ผู้ใหญ่","เส้น",6,0,0,0],["209","Top Dressing","ซอง",4,0,0,0],["210","Top Dressing GAMGEE","ซอง",25,0,0,0],["211","Gauze drain","ชิ้น",16,0,0,0],["212","NG tube No.10","เส้น",7.48,1,0,0],["213","NG tube No.12","เส้น",7.48,0,0,0],["214","NG tube No.14","เส้น",7.9,0,0,0],["215","NG tube No.14","เส้น",7.7,3,0,3],["216","NG tube No.16","เส้น",7.9,1,0,0],["217","Hypafig 4*10 m","กล่อง",325.28,1,0,0],["218","Hypafig 4*10 m","กล่อง",450,0,0,0],["219","ไม้พันสำลี","set",2.5,0,0,0],["220","Bactigras (Sofatoly)","กล่อง",210,0,0,0],["221","Sution cath CH.14","เส้น",2.4,10,0,0],["222","Set IV (macrodrip)","SET",7.7,10,0,0],["","เจลอัตราซาวด์ขวด","ขวด",45,0,2,2]]},{"id":"sheet_3","sheetName":"วัสดุการแพทย์","title":"รายงานการรับ - จ่าย วัสดุวิทยาศาสตร์และการแพทย์","periodLine":"ประจำเดือน  ตุลาคม  2569","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":0,"hasRemarkCol":false,"senderName":"( นางสาวน้ำทิพย์  พันเทศ )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุข","senderRole":"ผู้ส่งรายงาน","receiverName":"(นายเอกพล  อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","Hct tube","100tube",60,0,0,0],["2","Lancets","กล่อง",0,0,0,0],["3","Strip DTX","กล่อง",684.8,0,3,3],["4","Micro Albomin","กล่อง",25.5,0,0,0],["5","Preg test (UPT)","ชิ้น",3.05,0,0,0],["6","Preg test (UPT)","ชิ้น",2.88,0,0,0],["7","Slides","กล่อง",34.55,0,0,0],["8","Slides","กล่อง",30.5,0,0,0],["9","Stool cup","ตลับ",1.5,0,0,0],["10","Stool cup","ตลับ",1.4,0,0,0],["11","Strip Glucose (DM)","กล่อง",684.8,0,0,0],["12","Strip Glucose (DM)","กล่อง",650.56,0,0,0],["13","Tube แดง","แพ็ค",132,0,0,0],["14","Tube แดง","แพ็ค",125,0,0,0],["15","Tube แดง","แพ็ค",1.12,0,0,0],["16","Tube แดง","แพ็ค",112,0,1,1],["17","Tube เทา","tube",1.48,0,0,0],["18","Tube เทา","tube",0,0,0,0],["19","Tube ม่วง","แพ็ค",1.19,0,0,0],["20","Tube ม่วง","แพ็ค",1.12,0,0,0],["21","Tube ม่วง","แพ็ค",112,0,0,0],["22","UA cup","ตลับ",1.2,0,0,0],["23","Urine strips 2 แถบ","กล่อง",85.6,0,0,0],["24","Urine strips 2 แถบ","กล่อง",85,0,0,0],["25","Urine strips 2 แถบ","กล่อง",90.95,0,0,0],["26","Urine strips 11 แถบ","กล่อง",650,0,1,1],["27","กระปุกแดงใส่ที่ทิ้งเข็ม","กล่อง",28,0,0,0],["28","กระปุกแดงใส่ที่ทิ้งเข็ม","กล่อง",38,0,0,0],["29","กระปุกแดงใส่ที่ทิ้งเข็ม","กล่อง",40,0,0,0],["30","กระปุกแดงใส่ที่ทิ้งเข็ม","กล่อง",0,0,0,0],["31","ดินน้ำมัน","กล่อง",5,0,0,0],["32","Urien pregnancy test","ชิ้น",2.7,0,0,0],["33","Urien pregnancy test","ชิ้น",1.325,0,0,0],["34","ชุดทำแผล","ชิ้น",6.5,0,0,0]]},{"id":"sheet_4","sheetName":"วัสดุสำนักงาน","title":"รายงานการรับ - จ่าย วัสดุสำนักงาน","periodLine":"ประจำเดือน  มิถุนายน 2568","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":0,"hasRemarkCol":false,"senderName":"( นางสาวน้ำทิพย์  พันเทศ )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุข","senderRole":"ผู้ส่งรายงาน","receiverName":"( นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","กระดาษ A4","รีม",145,1,0,0],["2","ลูกแม็ก","กล่อง",10,0,0,0],["3","เทปม้วนใหญ่","ม้วน",25,5,0,0],["4","ใส่แฟ้ม A4","ชุด",20,3,0,0],["5","แม็กเย็บ NO\"10","ตัว",75,1,0,0],["6","แม็กเย็บ NO\"3","ตัว",330,0,0,0],["7","กระดาษ A5","รีม",100,0,0,0],["8","เทปใส 2 นิ้ว","ม้วน",18,5,0,0],["9","คลิปดำขนาดกลาง","กล่อง",60,1,0,0],["10","กรรไกร","อัน",80,0,0,0],["11","เทปใส 1/2","ม้วน",15,1,0,0],["12","สติ๊กเกอร์ใส A4","ห่อ",165,0,0,0],["13","กระดาษย่น 1 นิ้ว","ม้วน",28,0,0,0],["14","ลวดเย็บกระดาษ NO10 (1*24)","กล่อง",195,0,0,0],["","ลวดเสียบกระดาษ","อัน",10,250,0,0],["15","ค่าสำเนาเอกสาร","แผ่น",0.5,0,0,0],["16","ผ้าสีขาว","ไม้",1800,0,0,0],["17","ผ้าสีเหลือง","ไม้",1800,0,0,0],["18","ธง ร.10 60 x 90","ผืน",65,9,0,0],["19","ธงชาติ  60 x 90","ผืน",65,6,0,0],["20","สมุดทะเบียนคุมเงินนอก","เล่ม",70,0,0,0],["21","สมุดทะเบียนรายงานประจำวัน","เล่ม",55,0,0,0],["22","สมุดเงินสดหน่วยงานย่อย","เล่ม",55,0,0,0],["23","พลาสติกหนา","ม้วน",1150,0,0,0],["24","หมุดปักหัวโต","อัน",8,3,0,0],["25","ปากกาลบคำผิด","อัน",65,2,0,0],["26","เทปลบคำผิด","อัน",25,0,0,0],["27","แฟ้มตราช้าง  3 นิ้ว","แฟ้ม",70,0,0,0],["28","ดินสอ","แท่ง",5,0,0,0],["29","ปากกา","แท่ง",5,26,0,0],["30","กระดาษปก 150 g","ริม",90,0,0,0],["31","กระดาษ A 5","ริม",90,0,0,0],["32","ไส้แฟ้ม","ห่อ",20,3,0,0],["33","ไม้บรรทัดเหล็กใหญ่","อัน",20,0,0,0],["34","ไม้บรรทัดเหล็กเล็ก","อัน",15,0,0,0],["35","พิวเจอร์บอร์เล็ก","อัน",35,0,0,0],["36","พิวเจอร์บอร์ใหญ่","อัน",20,0,0,0],["37","ผ้าตวน","ม้วน",2250,0,0,0],["38","ธงชาติ","ผืน",60,0,0,0],["39","คัตเตอร์","อัน",35,0,0,0],["40","กาว 2 หน้าบาง","อัน",35,2,0,0],["41","กาว 2 หน้าหนา","อัน",270,5,0,0],["42","แลกซีน","อัน",35,0,0,0],["43","แลกซีน","อัน",40,2,0,0],["44","กระดาษปกสี","ริม",120,0,0,0],["45","","","",0,0,0],["46","","","",0,0,0],["47","","","",0,0,0],["48","","","",0,0,0],["49","","","",0,0,0],["50","","","",0,0,0]]},{"id":"sheet_5","sheetName":"งานบ้านงานครัว","title":"รายงานการรับ - จ่าย วัสดุงานบ้านงานครัว","periodLine":"ประจำเดือน  เมษายน  2569","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย  อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":6,"hasRemarkCol":false,"senderName":"( นางสาวน้ำทิพย์  พันเทศ )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุข","senderRole":"ผู้ส่งรายงาน","receiverName":"( นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","น้ำยาล้างห้องน้ำ","ขวด",85,0,0,0],["2","ถุงขยะดำ","ห่อ",70,0,0,0],["3","ผงซักฟอก","ห่อ",199,0,0,0],["4","น้ำยาซักผ้าชนิดน้ำ","ถุง",99,0,0,0],["5","กระดาษชำระ","แพ็ค",150,0,0,0],["6","ถุงขยะเทา","ห่อ",67,0,0,0],["7","ถุงขยะแดง 14*20","ห่อ",89,0,0,0],["8","ถุงขยะแดง 18*28","ห่อ",89,0,0,0]]},{"id":"sheet_6","sheetName":"เผยแพร่โฆษณา","title":"รายงานการรับ - จ่าย วัสดุเผยแพร่และโฆษณา","periodLine":"ประจำเดือน  ธันวาคม  2566","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย  อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":4,"hasRemarkCol":false,"senderName":"( นางสาวมณีรัตน์ บุดดา )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุขปฏิบัติการ","senderRole":"ผู้ส่งรายงาน","receiverName":"( นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","สติ๊กเกอร์ตัดติดบอร์ด","แผ่น",150,0,0,0],["2","สติ๊กเกอร์พิมพ์ตัดติดบันไดขนาด 120*200 cm","แผ่น",1600,0,0,0],["3","สติ๊กเกอร์พิมพ์ติดกระจก ขนาด 100*70 cm","แผ่น",350,0,0,0],["4","สติ๊กเกอร์พิมพ์ติดกระจก ขนาด 100*60 cm","แผ่น",300,0,0,0],["5","สติ๊กเกอร์พิมพ์ติดกระจก ขนาด 100*100 cm","แผ่น",500,0,0,0],["6","สติ๊กเกอร์พิมพ์ติดกระจก ขนาด 90*100 cm","แผ่น",450,0,0,0],["7","อะคลิลิคตัดติดสติ๊กเกอร์ศูนย์คัดกรอง","1 ชุด",1200,0,1,1],["8","ไวนิล ชมรม tobe number1","1 ผืน",375,0,1,1]]},{"id":"sheet_7","sheetName":"วัสดุไฟฟ้าและวิทยุ","title":"รายงานการรับ - จ่าย วัสดุไฟฟ้าและวิทยุ","periodLine":"ประจำเดือน  ธันวาคม  2566","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย  อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":6,"hasRemarkCol":false,"senderName":"( นางสาวมณีรัตน์ บุดดา )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุขปฏิบัติการ","senderRole":"ผู้ส่งรายงาน","receiverName":"( นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","หลอดไฟ LED","หลอด",95,0,0,0],["2","ไฟสปอร์ตไลท์ 300 วัตต์","ชุด",1850,0,4,4]]},{"id":"sheet_8","sheetName":"วัสดุคอมพิวเตอร์","title":"รายงานการรับ - จ่าย วัสดุคอมพิวเตอร์","periodLine":"ประจำเดือน  ธันวาคม  2566","orgLine":"โรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย  อำเภอปากชม  จังหวัดเลย","noteLine":"** ห้ามลบช่องที่ทำสีไว้ **","blankRowsAfter":6,"hasRemarkCol":false,"senderName":"( นางสาวมณีรัตน์ บุดดา )","senderPos":"ตำแหน่ง นักวิชาการสาธารณสุขชำนาญการ","senderRole":"ผู้ส่งรายงาน","receiverName":"( นายเอกพล อาจโยธา )","receiverPos":"ตำแหน่ง พยาบาลวิชาชีพชำนาญการ","receiverOrg":"ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล บ้านห้วยอาลัย","receiverRole":"ผู้รับรายงาน","prevMonthTotal":null,"rows":[["1","หมึกดำ BT D60","ขวด",390,0,2,2],["1","หมึกสี PT5000","ขวด",350,0,3,3]]}];
+
+return { PHARMACY_LEDGER_BASELINE };
+})();
+
+const { renderPharmacyLedgerReport, buildPharmacyLedgerPrintHtml } = (() => {
+
+
+
+const THAI_MONTHS = [
+  'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+];
+
+const LOCAL_STORAGE_KEY = 'smart_office_rphst_pharmacy_ledger_v1';
+
+function roundExcel2(val) {
+  const n = Number(val) || 0;
+  if (Math.abs(n) < 1e-12) return 0;
+  const sign = n < 0 ? -1 : 1;
+  return sign * Math.round((Math.abs(n) + 1e-9) * 100) / 100;
+}
+
+function fmtAccounting(val) {
+  const r = roundExcel2(val);
+  if (r === 0) return '-';
+  const abs = Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return r < 0 ? `- ${abs}` : abs;
+}
+
+function fmtPrice(val) {
+  if (val === '' || val === null || val === undefined) return '';
+  const n = Number(val);
+  if (!Number.isFinite(n)) return String(val);
+  if (Number.isInteger(n)) return String(n);
+  return String(Number(n.toFixed(4)));
+}
+
+function fmtQty(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || Math.abs(n) < 1e-12) return '0';
+  if (Number.isInteger(n)) return String(n);
+  return String(Number(n.toFixed(4)));
+}
+
+function cloneBaseline() {
+  return PHARMACY_LEDGER_BASELINE.map(s => ({
+    ...s,
+    rows: s.rows.map(r => [...r])
+  }));
+}
+
+function computeSheetTotals(sheet) {
+  let sumBf = 0, sumRcv = 0, sumIss = 0, sumBal = 0;
+  for (const r of sheet.rows) {
+    const price = Number(r[3]) || 0;
+    const bf = Number(r[4]) || 0;
+    const rcv = Number(r[5]) || 0;
+    const iss = Number(r[6]) || 0;
+    const bal = bf + rcv - iss;
+    sumBf += bf * price;
+    sumRcv += rcv * price;
+    sumIss += iss * price;
+    sumBal += bal * price;
+  }
+  const hasPrev = sheet.prevMonthTotal !== null && sheet.prevMonthTotal !== '' && Number.isFinite(Number(sheet.prevMonthTotal));
+  const diff = hasPrev ? (sumBf - Number(sheet.prevMonthTotal)) : null;
+  return { sumBf, sumRcv, sumIss, sumBal, hasPrev, diff };
+}
+
+function advanceThaiPeriod(periodLine) {
+  const mIdx = THAI_MONTHS.findIndex(m => periodLine.includes(m));
+  const yearMatch = periodLine.match(/(25\d{2})/);
+  if (mIdx < 0 || !yearMatch) return periodLine;
+  let nextM = mIdx + 1;
+  let nextY = Number(yearMatch[1]);
+  if (nextM >= 12) {
+    nextM = 0;
+    nextY += 1;
+  }
+  return `ประจำเดือน   ${THAI_MONTHS[nextM]}  ${nextY}`;
+}
+
+function buildPharmacyLedgerPrintHtml(sheet, opts = {}) {
+  const rows = opts.onlyNonZero
+    ? sheet.rows.filter(r => (Number(r[4]) || 0) !== 0 || (Number(r[5]) || 0) !== 0 || (Number(r[6]) || 0) !== 0)
+    : sheet.rows;
+  const totals = computeSheetTotals({ ...sheet, rows });
+  const blankCount = opts.onlyNonZero ? 0 : Math.max(0, Number(sheet.blankRowsAfter || 0));
+
+  const dataRowsHtml = rows.map(r => {
+    const seq = r[0] ?? '';
+    const name = r[1] ?? '';
+    const unit = r[2] ?? '';
+    const price = r[3] ?? '';
+    const pNum = Number(price) || 0;
+    const bf = Number(r[4]) || 0;
+    const rcv = Number(r[5]) || 0;
+    const iss = Number(r[6]) || 0;
+    const bal = bf + rcv - iss;
+    const bfAmt = bf * pNum;
+    const rcvAmt = rcv * pNum;
+    const issAmt = iss * pNum;
+    const balAmt = bal * pNum;
+
+    return `
+      <tr>
+        <td class="c">${esc(seq)}</td>
+        <td class="l">${esc(name)}</td>
+        <td class="c">${esc(unit)}</td>
+        <td class="c">${esc(fmtPrice(price))}</td>
+        <td class="c">${fmtQty(bf)}</td>
+        <td class="r">${fmtAccounting(bfAmt)}</td>
+        <td class="c">${fmtQty(rcv)}</td>
+        <td class="r">${fmtAccounting(rcvAmt)}</td>
+        <td class="c">${fmtQty(iss)}</td>
+        <td class="r">${fmtAccounting(issAmt)}</td>
+        <td class="c">${fmtQty(bal)}</td>
+        <td class="r">${fmtAccounting(balAmt)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const blankRowsHtml = Array.from({ length: blankCount }, () => `
+    <tr class="pharm-orig-blank-row">
+      <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+  `).join('');
+
+  const prevBlockHtml = totals.hasPrev ? `
+    <table class="pharm-orig-prev-tbl">
+      <tr>
+        <td class="lbl">ยอดยกมาเดือนก่อน</td>
+        <td class="val"><strong>${Number(sheet.prevMonthTotal).toFixed(2)}</strong></td>
+      </tr>
+      <tr>
+        <td class="lbl">ส่วนต่าง</td>
+        <td class="val">${fmtAccounting(totals.diff)}</td>
+      </tr>
+    </table>
+  ` : '';
+
+  return `
+    <style id="pharm-orig-page-style">
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 10mm 7mm 11mm 7mm;
+          @bottom-center {
+            content: "หน้าที่ " counter(page);
+            font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', 'Noto Sans Thai', sans-serif;
+            font-size: 11pt;
+            color: #000;
+          }
+        }
+      }
+    </style>
+    <div class="print-doc pharm-orig-doc">
+      <table class="pharm-orig-table">
+        <colgroup>
+          <col style="width:4.8%" />
+          <col style="width:28.4%" />
+          <col style="width:6.8%" />
+          <col style="width:6.8%" />
+          <col style="width:5.2%" />
+          <col style="width:8.2%" />
+          <col style="width:5.2%" />
+          <col style="width:8.2%" />
+          <col style="width:5.2%" />
+          <col style="width:7.8%" />
+          <col style="width:5.2%" />
+          <col style="width:8.2%" />
+        </colgroup>
+        <thead>
+          <tr class="pharm-orig-title-row"><th colspan="12" class="t1">${esc(sheet.title)}</th></tr>
+          <tr class="pharm-orig-title-row"><th colspan="12" class="t2">${esc(sheet.periodLine)}</th></tr>
+          <tr class="pharm-orig-title-row"><th colspan="12" class="t3">${esc(sheet.orgLine)}</th></tr>
+          <tr class="pharm-orig-title-row"><th colspan="12" class="t4">${esc(sheet.noteLine || '** ห้ามลบช่องที่ทำสีไว้ **')}</th></tr>
+          <tr class="pharm-orig-head-row">
+            <th rowspan="3">ลำดับ</th>
+            <th rowspan="3">รายการ</th>
+            <th rowspan="3">หน่วยนับ</th>
+            <th rowspan="3">ราคาต่อ<br/>หน่วย</th>
+            <th colspan="2">ยอดยกมา</th>
+            <th colspan="2">รับเข้า</th>
+            <th colspan="2">จ่ายออก</th>
+            <th colspan="2">คงเหลือ</th>
+          </tr>
+          <tr class="pharm-orig-head-row">
+            <th rowspan="2">จำนวน</th>
+            <th class="sub-top">ราคารวม</th>
+            <th rowspan="2">จำนวน</th>
+            <th class="sub-top">ราคารวม</th>
+            <th rowspan="2">จำนวน</th>
+            <th class="sub-top">ราคารวม</th>
+            <th rowspan="2">จำนวน</th>
+            <th class="sub-top">ราคารวม</th>
+          </tr>
+          <tr class="pharm-orig-head-row">
+            <th class="sub-bot">(บาท)</th>
+            <th class="sub-bot">(บาท)</th>
+            <th class="sub-bot">(บาท)</th>
+            <th class="sub-bot">(บาท)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${dataRowsHtml}
+          ${blankRowsHtml}
+          <tr class="pharm-orig-total-row">
+            <td></td>
+            <td colspan="3" class="c"><strong>รวมทั้งสิ้น</strong></td>
+            <td colspan="2" class="r"><strong>${fmtAccounting(totals.sumBf)}</strong></td>
+            <td colspan="2" class="r"><strong>${fmtAccounting(totals.sumRcv)}</strong></td>
+            <td colspan="2" class="r"><strong>${fmtAccounting(totals.sumIss)}</strong></td>
+            <td colspan="2" class="r"><strong>${fmtAccounting(totals.sumBal)}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pharm-orig-footer">
+        <div class="pharm-orig-sig-left">
+          <div>${esc(sheet.senderName)}</div>
+          <div>${esc(sheet.senderPos)}</div>
+          <div>${esc(sheet.senderRole)}</div>
+          ${prevBlockHtml}
+        </div>
+        <div class="pharm-orig-sig-right">
+          <div>${esc(sheet.receiverName)}</div>
+          <div>${esc(sheet.receiverPos)}</div>
+          ${sheet.receiverOrg ? `<div>${esc(sheet.receiverOrg)}</div>` : ''}
+          <div>${esc(sheet.receiverRole)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadLedgerExcel(sheet) {
+  const totals = computeSheetTotals(sheet);
+  const rowsXml = sheet.rows.map((r, i) => {
+    const excelRow = i + 8;
+    const seq = r[0] ?? '';
+    const name = r[1] ?? '';
+    const unit = r[2] ?? '';
+    const price = r[3] === '' ? '' : Number(r[3]);
+    const bf = Number(r[4]) || 0;
+    const rcv = Number(r[5]) || 0;
+    const iss = Number(r[6]) || 0;
+    const bal = bf + rcv - iss;
+    const pNum = Number(price) || 0;
+    return `<tr>
+      <td style="text-align:center;">${esc(seq)}</td>
+      <td style="text-align:left;">${esc(name)}</td>
+      <td style="text-align:center;">${esc(unit)}</td>
+      <td style="text-align:center;">${price === '' ? '' : price}</td>
+      <td style="text-align:center;">${bf}</td>
+      <td style="text-align:right;background:#d9d9d9;mso-number-format:'#,##0.00';">=${`E${excelRow}*D${excelRow}`}</td>
+      <td style="text-align:center;">${rcv}</td>
+      <td style="text-align:right;background:#d9d9d9;mso-number-format:'#,##0.00';">=${`G${excelRow}*D${excelRow}`}</td>
+      <td style="text-align:center;">${iss}</td>
+      <td style="text-align:right;background:#d9d9d9;mso-number-format:'#,##0.00';">=${`I${excelRow}*D${excelRow}`}</td>
+      <td style="text-align:center;background:#eeece1;">=${`E${excelRow}+G${excelRow}-I${excelRow}`}</td>
+      <td style="text-align:right;background:#d9d9d9;mso-number-format:'#,##0.00';">=${`K${excelRow}*D${excelRow}`}</td>
+    </tr>`;
+  }).join('');
+
+  const lastRow = sheet.rows.length + 7;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8" /><style>
+@page { size: A4 portrait; margin: 0.75in 0.25in 0.75in 0.25in; }
+body, table, td, th { font-family: 'TH SarabunPSK', 'Sarabun', sans-serif; font-size: 14pt; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.5pt solid #000; padding: 2px 4px; }
+.no-b td, .no-b th { border: none; }
+</style></head><body>
+<table>
+  <tr class="no-b"><th colspan="12" style="text-align:center;font-weight:bold;font-size:15pt;">${esc(sheet.title)}</th></tr>
+  <tr class="no-b"><th colspan="12" style="text-align:center;font-weight:bold;">${esc(sheet.periodLine)}</th></tr>
+  <tr class="no-b"><th colspan="12" style="text-align:center;font-weight:bold;">${esc(sheet.orgLine)}</th></tr>
+  <tr class="no-b"><th colspan="12" style="text-align:left;font-weight:bold;">${esc(sheet.noteLine)}</th></tr>
+  <tr>
+    <th rowspan="3">ลำดับ</th><th rowspan="3">รายการ</th><th rowspan="3">หน่วยนับ</th><th rowspan="3">ราคาต่อหน่วย</th>
+    <th colspan="2">ยอดยกมา</th><th colspan="2">รับเข้า</th><th colspan="2">จ่ายออก</th><th colspan="2">คงเหลือ</th>
+  </tr>
+  <tr>
+    <th rowspan="2">จำนวน</th><th>ราคารวม</th><th rowspan="2">จำนวน</th><th>ราคารวม</th><th rowspan="2">จำนวน</th><th>ราคารวม</th><th rowspan="2">จำนวน</th><th>ราคารวม</th>
+  </tr>
+  <tr><th>(บาท)</th><th>(บาท)</th><th>(บาท)</th><th>(บาท)</th></tr>
+  ${rowsXml}
+  <tr>
+    <td></td>
+    <td colspan="3" style="text-align:center;font-weight:bold;">รวมทั้งสิ้น</td>
+    <td colspan="2" style="text-align:right;font-weight:bold;mso-number-format:'#,##0.00';">=SUM(F8:F${lastRow})</td>
+    <td colspan="2" style="text-align:right;font-weight:bold;mso-number-format:'#,##0.00';">=SUM(H8:H${lastRow})</td>
+    <td colspan="2" style="text-align:right;font-weight:bold;mso-number-format:'#,##0.00';">=SUM(J8:J${lastRow})</td>
+    <td colspan="2" style="text-align:right;font-weight:bold;mso-number-format:'#,##0.00';">=SUM(L8:L${lastRow})</td>
+  </tr>
+  <tr class="no-b"><td colspan="12">&nbsp;</td></tr>
+  <tr class="no-b"><td colspan="12">&nbsp;</td></tr>
+  <tr class="no-b"><td colspan="2"></td><td colspan="3" style="text-align:center;">${esc(sheet.senderName)}</td><td colspan="3"></td><td colspan="4" style="text-align:center;">${esc(sheet.receiverName)}</td></tr>
+  <tr class="no-b"><td colspan="2"></td><td colspan="3" style="text-align:center;">${esc(sheet.senderPos)}</td><td colspan="3"></td><td colspan="4" style="text-align:center;">${esc(sheet.receiverPos)}</td></tr>
+  <tr class="no-b"><td colspan="2"></td><td colspan="3" style="text-align:center;">${esc(sheet.senderRole)}</td><td colspan="3"></td><td colspan="4" style="text-align:center;">${esc(sheet.receiverOrg || sheet.receiverRole)}</td></tr>
+  ${sheet.receiverOrg ? `<tr class="no-b"><td colspan="8"></td><td colspan="4" style="text-align:center;">${esc(sheet.receiverRole)}</td></tr>` : ''}
+  ${totals.hasPrev ? `<tr class="no-b"><td colspan="2"></td><td colspan="2">ยอดยกมาเดือนก่อน</td><td style="text-align:right;font-weight:bold;">${Number(sheet.prevMonthTotal).toFixed(2)}</td><td colspan="7"></td></tr>` : ''}
+</table></body></html>`;
+
+  const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${sheet.sheetName.replace(/[\\/:*?"<>|]/g, '_')}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+
+async function loadLedgerSheets() {
+  try {
+    const res = await api.get('/api/pharmacy/inventory-ledger');
+    if (res && Array.isArray(res.sheets) && res.sheets.length > 0) {
+      return res.sheets;
+    }
+  } catch {
+    // Fallback to localStorage if server endpoint is unavailable
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return cloneBaseline();
+}
+
+async function saveLedgerSheets(sheets) {
+  try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sheets)); } catch {}
+  try {
+    await api.put('/api/pharmacy/inventory-ledger', { sheets });
+  } catch {
+    // localStorage already saved
+  }
+}
+
+async function renderPharmacyLedgerReport(slot, ctx, onSwitchLegacyStock) {
+  const canManage = ctx.canWrite('pharmacy', 'write');
+  let sheets = await loadLedgerSheets();
+  let activeSheetId = sheets[0]?.id || 'sheet_1';
+  let searchQ = '';
+  let onlyNonZero = false;
+  let showHeaderEdit = false;
+
+  const getSheet = () => sheets.find(s => s.id === activeSheetId) || sheets[0];
+
+  function draw() {
+    const sheet = getSheet();
+    const totals = computeSheetTotals(sheet);
+    const q = searchQ.trim().toLowerCase();
+
+    const indexedRows = sheet.rows.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+      if (onlyNonZero && (Number(r[4]) || 0) === 0 && (Number(r[5]) || 0) === 0 && (Number(r[6]) || 0) === 0) return false;
+      if (!q) return true;
+      return String(r[0] || '').toLowerCase().includes(q)
+        || String(r[1] || '').toLowerCase().includes(q)
+        || String(r[2] || '').toLowerCase().includes(q);
+    });
+
+    slot.innerHTML = `
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <span>รายงานการรับ - จ่าย เวชภัณฑ์ยาและวัสดุ (ต้นฉบับ รพ.สต.บ้านห้วยอาลัย ต.ค. 2569)</span>
+            <div style="font-size:12.5px; color:var(--text-muted); font-weight:400;">ข้อมูลตั้งต้นครบทั้ง 8 หมวดจากไฟล์ต้นฉบับ แก้ไขจำนวนรับ-จ่าย ยกยอดข้ามเดือน และพิมพ์กระดาษ A4 เหมือนต้นฉบับ 100%</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="pl-print-all">🖨️ พิมพ์ A4 เหมือนต้นฉบับ 100%</button>
+            <button class="btn btn-success btn-sm" id="pl-export-xls">📥 ส่งออก Excel (.xls)</button>
+            ${onSwitchLegacyStock ? `<button class="btn btn-outline btn-sm" id="pl-switch-old">ดูตารางทะเบียน 3 ค่าเดิม</button>` : ''}
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-bottom:10px;">
+          <select id="pl-sheet-sel" style="min-width:250px; font-weight:600;">
+            ${sheets.map((s, i) => `<option value="${esc(s.id)}" ${s.id === sheet.id ? 'selected' : ''}>${i + 1}. ${esc(s.sheetName)} (${s.rows.length} รายการ)</option>`).join('')}
+          </select>
+          <input id="pl-search" type="search" placeholder="ค้นหาลำดับ / ชื่อยา / หน่วยนับ..." value="${esc(searchQ)}" style="min-width:220px;" />
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="pl-nonzero" ${onlyNonZero ? 'checked' : ''} /> เฉพาะรายการที่มียอด
+          </label>
+          <button class="btn btn-outline btn-sm" id="pl-toggle-head">${showHeaderEdit ? 'ซ่อนตั้งค่าหัวรายงาน' : '⚙️ แก้หัวรายงาน / ผู้ลงนาม'}</button>
+          ${canManage ? `<button class="btn btn-sky btn-sm" id="pl-add-row">+ เพิ่มรายการ</button>` : ''}
+          ${canManage ? `<button class="btn btn-outline btn-sm" id="pl-rollover" title="ยกยอดคงเหลือเป็นยอดยกมาเดือนถัดไป">➡️ ยกยอดไปเดือนถัดไป</button>` : ''}
+          ${canManage ? `<button class="btn btn-outline btn-sm" id="pl-reset" title="คืนค่าข้อมูลตั้งต้นจากไฟล์ ต.ค. 2569">↺ คืนค่าตั้งต้น</button>` : ''}
+        </div>
+
+        ${showHeaderEdit ? `
+          <div class="alert-box alert-info" style="margin-bottom:12px;">
+            <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <div class="field"><label>ชื่อรายงาน (บรรทัด 1)</label><input id="pl-h-title" value="${esc(sheet.title)}" /></div>
+              <div class="field"><label>ประจำเดือน / พ.ศ. (บรรทัด 2)</label><input id="pl-h-period" value="${esc(sheet.periodLine)}" /></div>
+              <div class="field"><label>ชื่อหน่วยงาน / อำเภอ / จังหวัด (บรรทัด 3)</label><input id="pl-h-org" value="${esc(sheet.orgLine)}" /></div>
+              <div class="field"><label>หมายเหตุหัวตาราง (บรรทัด 4)</label><input id="pl-h-note" value="${esc(sheet.noteLine)}" /></div>
+              <div class="field"><label>ผู้ส่งรายงาน (ชื่อ-สกุล)</label><input id="pl-h-sname" value="${esc(sheet.senderName)}" /></div>
+              <div class="field"><label>ตำแหน่งผู้ส่งรายงาน</label><input id="pl-h-spos" value="${esc(sheet.senderPos)}" /></div>
+              <div class="field"><label>ผู้รับรายงาน (ชื่อ-สกุล)</label><input id="pl-h-rname" value="${esc(sheet.receiverName)}" /></div>
+              <div class="field"><label>ตำแหน่งผู้รับรายงาน</label><input id="pl-h-rpos" value="${esc(sheet.receiverPos)}" /></div>
+              <div class="field"><label>หน่วยงานผู้รับ (ถ้ามี)</label><input id="pl-h-rorg" value="${esc(sheet.receiverOrg || '')}" placeholder="เว้นว่างได้" /></div>
+              <div class="field"><label>ยอดยกมาเดือนก่อน (บาท — เว้นว่างถ้าไม่แสดง)</label><input id="pl-h-prev" type="number" step="0.01" value="${sheet.prevMonthTotal ?? ''}" /></div>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn btn-primary btn-sm" id="pl-save-head">บันทึกหัวรายงานและผู้ลงนาม</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="kpi-grid" style="margin-bottom:10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <div class="kpi-card"><div class="kpi-label">รวมยอดยกมา (บาท)</div><div class="kpi-value" id="pl-kpi-bf">${fmtAccounting(totals.sumBf)}</div><div class="kpi-note">${sheet.rows.length} รายการทั้งหมด</div></div>
+          <div class="kpi-card success"><div class="kpi-label">รวมรับเข้า (บาท)</div><div class="kpi-value" id="pl-kpi-rcv">${fmtAccounting(totals.sumRcv)}</div><div class="kpi-note">${esc(sheet.periodLine)}</div></div>
+          <div class="kpi-card warn"><div class="kpi-label">รวมจ่ายออก (บาท)</div><div class="kpi-value" id="pl-kpi-iss">${fmtAccounting(totals.sumIss)}</div><div class="kpi-note">คำนวณอัตโนมัติทุกช่อง</div></div>
+          <div class="kpi-card"><div class="kpi-label">รวมคงเหลือ (บาท)</div><div class="kpi-value" id="pl-kpi-bal">${fmtAccounting(totals.sumBal)}</div><div class="kpi-note">${totals.hasPrev ? `ยอดเดือนก่อน ${Number(sheet.prevMonthTotal).toFixed(2)} | ส่วนต่าง ${fmtAccounting(totals.diff)}` : 'พร้อมพิมพ์ A4'}</div></div>
+        </div>
+
+        <div style="text-align:center; margin-bottom:6px; line-height:1.45;">
+          <div style="font-weight:700; font-size:15px;">${esc(sheet.title)}</div>
+          <div style="font-weight:600; font-size:14px;">${esc(sheet.periodLine)}</div>
+          <div style="font-weight:600; font-size:14px;">${esc(sheet.orgLine)}</div>
+          <div style="text-align:left; font-weight:700; font-size:12.5px; color:#b91c1c; margin-top:4px;">${esc(sheet.noteLine)} (ช่องพื้นเทาคำนวณอัตโนมัติ เวลาสั่งพิมพ์ A4 จะพิมพ์ขาว-ดำเหมือนต้นฉบับ 100%)</div>
+        </div>
+
+        <div class="table-wrap" style="max-height:62vh; overflow:auto; border:1px solid var(--border);">
+          <table class="pharm-editor-table" style="font-size:13px; border-collapse:collapse; width:100%;">
+            <thead style="position:sticky; top:0; z-index:2; background:#eef2f7;">
+              <tr>
+                <th rowspan="3" style="width:46px; text-align:center;">ลำดับ</th>
+                <th rowspan="3" style="min-width:210px;">รายการ</th>
+                <th rowspan="3" style="width:74px; text-align:center;">หน่วยนับ</th>
+                <th rowspan="3" style="width:74px; text-align:center;">ราคาต่อหน่วย</th>
+                <th colspan="2" style="text-align:center;">ยอดยกมา</th>
+                <th colspan="2" style="text-align:center;">รับเข้า</th>
+                <th colspan="2" style="text-align:center;">จ่ายออก</th>
+                <th colspan="2" style="text-align:center;">คงเหลือ</th>
+                ${canManage ? `<th rowspan="3" style="width:42px; text-align:center;">ลบ</th>` : ''}
+              </tr>
+              <tr>
+                <th rowspan="2" style="width:62px; text-align:center;">จำนวน</th>
+                <th style="width:86px; text-align:center;">ราคารวม</th>
+                <th rowspan="2" style="width:62px; text-align:center;">จำนวน</th>
+                <th style="width:86px; text-align:center;">ราคารวม</th>
+                <th rowspan="2" style="width:62px; text-align:center;">จำนวน</th>
+                <th style="width:86px; text-align:center;">ราคารวม</th>
+                <th rowspan="2" style="width:62px; text-align:center;">จำนวน</th>
+                <th style="width:86px; text-align:center;">ราคารวม</th>
+              </tr>
+              <tr>
+                <th style="text-align:center;">(บาท)</th>
+                <th style="text-align:center;">(บาท)</th>
+                <th style="text-align:center;">(บาท)</th>
+                <th style="text-align:center;">(บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="pl-tbody">
+              ${indexedRows.length === 0 ? `<tr><td colspan="${canManage ? 13 : 12}" class="empty-state">ไม่พบรายการที่ค้นหา</td></tr>` : indexedRows.map(({ r, idx }) => {
+                const pNum = Number(r[3]) || 0;
+                const bf = Number(r[4]) || 0;
+                const rcv = Number(r[5]) || 0;
+                const iss = Number(r[6]) || 0;
+                const bal = bf + rcv - iss;
+                return `
+                  <tr data-ridx="${idx}">
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" data-f="0" value="${esc(r[0] ?? '')}" style="width:40px; text-align:center;" />` : esc(r[0] ?? '')}</td>
+                    <td style="padding:2px;">${canManage ? `<input class="pl-cell-inp" data-f="1" value="${esc(r[1] ?? '')}" style="width:100%; min-width:190px;" />` : esc(r[1] ?? '')}</td>
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" data-f="2" value="${esc(r[2] ?? '')}" style="width:66px; text-align:center;" />` : esc(r[2] ?? '')}</td>
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" type="number" step="0.01" data-f="3" value="${r[3] === '' ? '' : r[3]}" style="width:68px; text-align:center;" />` : esc(fmtPrice(r[3]))}</td>
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" type="number" step="0.01" data-f="4" value="${bf}" style="width:56px; text-align:center;" />` : fmtQty(bf)}</td>
+                    <td class="num pl-calc" data-calc="bf" style="background:#e5e7eb; padding:3px 5px;">${fmtAccounting(bf * pNum)}</td>
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" type="number" step="0.01" data-f="5" value="${rcv}" style="width:56px; text-align:center;" />` : fmtQty(rcv)}</td>
+                    <td class="num pl-calc" data-calc="rcv" style="background:#e5e7eb; padding:3px 5px;">${fmtAccounting(rcv * pNum)}</td>
+                    <td style="text-align:center; padding:2px;">${canManage ? `<input class="pl-cell-inp c" type="number" step="0.01" data-f="6" value="${iss}" style="width:56px; text-align:center;" />` : fmtQty(iss)}</td>
+                    <td class="num pl-calc" data-calc="iss" style="background:#e5e7eb; padding:3px 5px;">${fmtAccounting(iss * pNum)}</td>
+                    <td class="center pl-calc" data-calc="balQty" style="background:#f3efe6; font-weight:600; padding:3px 4px;">${fmtQty(bal)}</td>
+                    <td class="num pl-calc" data-calc="balAmt" style="background:#e5e7eb; font-weight:600; padding:3px 5px;">${fmtAccounting(bal * pNum)}</td>
+                    ${canManage ? `<td style="text-align:center; padding:2px;"><button class="btn btn-outline btn-sm" data-del-row="${idx}" style="padding:1px 6px; color:#dc2626;" title="ลบแถวนี้">×</button></td>` : ''}
+                  </tr>
+                `;
+              }).join('')}
+              <tr style="background:#f8fafc; font-weight:700; border-top:2px solid #334155;">
+                <td></td>
+                <td colspan="3" style="text-align:center;">รวมทั้งสิ้น</td>
+                <td colspan="2" class="num" id="pl-tot-bf">${fmtAccounting(totals.sumBf)}</td>
+                <td colspan="2" class="num" id="pl-tot-rcv">${fmtAccounting(totals.sumRcv)}</td>
+                <td colspan="2" class="num" id="pl-tot-iss">${fmtAccounting(totals.sumIss)}</td>
+                <td colspan="2" class="num" id="pl-tot-bal">${fmtAccounting(totals.sumBal)}</td>
+                ${canManage ? `<td></td>` : ''}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:12.5px; color:var(--text-muted);">
+          <span>แสดง ${indexedRows.length} จาก ${sheet.rows.length} รายการ | ผู้ส่ง: ${esc(sheet.senderName)} | ผู้รับ: ${esc(sheet.receiverName)}</span>
+          <button class="btn btn-outline btn-sm" id="pl-print-nonzero">🖨️ พิมพ์ A4 เฉพาะรายการที่มียอด</button>
+        </div>
+      </div>
+    `;
+
+    // Event bindings
+    slot.querySelector('#pl-sheet-sel').addEventListener('change', (e) => {
+      activeSheetId = e.target.value;
+      searchQ = '';
+      draw();
+    });
+
+    slot.querySelector('#pl-search').addEventListener('input', (e) => {
+      searchQ = e.target.value;
+      draw();
+      const inp = slot.querySelector('#pl-search');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    });
+
+    slot.querySelector('#pl-nonzero').addEventListener('change', (e) => {
+      onlyNonZero = e.target.checked;
+      draw();
+    });
+
+    slot.querySelector('#pl-toggle-head').addEventListener('click', () => {
+      showHeaderEdit = !showHeaderEdit;
+      draw();
+    });
+
+    slot.querySelector('#pl-switch-old')?.addEventListener('click', () => onSwitchLegacyStock());
+
+    slot.querySelector('#pl-print-all').addEventListener('click', () => {
+      triggerPrintHtml(buildPharmacyLedgerPrintHtml(getSheet(), { onlyNonZero: false }), { landscape: false });
+    });
+
+    slot.querySelector('#pl-print-nonzero').addEventListener('click', () => {
+      triggerPrintHtml(buildPharmacyLedgerPrintHtml(getSheet(), { onlyNonZero: true }), { landscape: false });
+    });
+
+    slot.querySelector('#pl-export-xls').addEventListener('click', () => {
+      downloadLedgerExcel(getSheet());
+      showToast('ส่งออกไฟล์ Excel รายงานคงคลังยาเรียบร้อยแล้ว', 'success');
+    });
+
+    slot.querySelector('#pl-save-head')?.addEventListener('click', async () => {
+      const s = getSheet();
+      s.title = slot.querySelector('#pl-h-title').value.trim() || s.title;
+      s.periodLine = slot.querySelector('#pl-h-period').value.trim() || s.periodLine;
+      s.orgLine = slot.querySelector('#pl-h-org').value.trim() || s.orgLine;
+      s.noteLine = slot.querySelector('#pl-h-note').value.trim();
+      s.senderName = slot.querySelector('#pl-h-sname').value.trim();
+      s.senderPos = slot.querySelector('#pl-h-spos').value.trim();
+      s.receiverName = slot.querySelector('#pl-h-rname').value.trim();
+      s.receiverPos = slot.querySelector('#pl-h-rpos').value.trim();
+      s.receiverOrg = slot.querySelector('#pl-h-rorg').value.trim();
+      const prevRaw = slot.querySelector('#pl-h-prev').value.trim();
+      s.prevMonthTotal = prevRaw === '' ? null : Number(prevRaw);
+      await saveLedgerSheets(sheets);
+      showToast('บันทึกหัวรายงานและผู้ลงนามเรียบร้อยแล้ว', 'success');
+      draw();
+    });
+
+    slot.querySelector('#pl-add-row')?.addEventListener('click', async () => {
+      const s = getSheet();
+      let maxSeq = 0;
+      for (const r of s.rows) {
+        const n = parseInt(r[0], 10);
+        if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+      }
+      s.rows.push([String(maxSeq + 1), '', '', 0, 0, 0, 0]);
+      await saveLedgerSheets(sheets);
+      searchQ = '';
+      onlyNonZero = false;
+      draw();
+      const wrap = slot.querySelector('.table-wrap');
+      if (wrap) wrap.scrollTop = wrap.scrollHeight;
+      showToast('เพิ่มรายการใหม่ที่ท้ายตารางแล้ว', 'success');
+    });
+
+    slot.querySelector('#pl-rollover')?.addEventListener('click', async () => {
+      const s = getSheet();
+      const nextPeriod = advanceThaiPeriod(s.periodLine);
+      if (!confirm(`ยกยอดคงเหลือของ "${s.sheetName}" ไปเป็นยอดยกมาของ\n${nextPeriod}\nและรีเซ็ตช่องรับเข้า/จ่ายออกเป็น 0 ใช่หรือไม่?`)) return;
+      const curTotals = computeSheetTotals(s);
+      s.prevMonthTotal = roundExcel2(curTotals.sumBal);
+      s.periodLine = nextPeriod;
+      s.rows = s.rows.map(r => {
+        const bal = (Number(r[4]) || 0) + (Number(r[5]) || 0) - (Number(r[6]) || 0);
+        return [r[0], r[1], r[2], r[3], bal, 0, 0, ...(r[7] ? [r[7]] : [])];
+      });
+      await saveLedgerSheets(sheets);
+      showToast(`ยกยอดไป ${nextPeriod} เรียบร้อยแล้ว`, 'success');
+      draw();
+    });
+
+    slot.querySelector('#pl-reset')?.addEventListener('click', async () => {
+      const s = getSheet();
+      if (!confirm(`คืนค่าข้อมูลหมวด "${s.sheetName}" กลับเป็นข้อมูลตั้งต้นจากไฟล์ ต.ค. 2569 ใช่หรือไม่?`)) return;
+      const base = cloneBaseline().find(b => b.id === s.id);
+      if (base) {
+        const idx = sheets.findIndex(x => x.id === s.id);
+        sheets[idx] = base;
+        await saveLedgerSheets(sheets);
+        showToast('คืนค่าข้อมูลตั้งต้น ต.ค. 2569 เรียบร้อยแล้ว', 'success');
+        draw();
+      }
+    });
+
+    // Inline row edits with live recalculation & debounced save
+    let saveTimer = null;
+    const scheduleSave = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveLedgerSheets(sheets), 350);
+    };
+
+    slot.querySelectorAll('#pl-tbody tr[data-ridx]').forEach(tr => {
+      const ridx = Number(tr.dataset.ridx);
+      tr.querySelectorAll('.pl-cell-inp').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const f = Number(inp.dataset.f);
+          const s = getSheet();
+          const row = s.rows[ridx];
+          if (!row) return;
+          if (f >= 3) {
+            row[f] = inp.value === '' ? (f === 3 ? '' : 0) : Number(inp.value);
+          } else {
+            row[f] = inp.value;
+          }
+          // Update row computed cells
+          const pNum = Number(row[3]) || 0;
+          const bf = Number(row[4]) || 0;
+          const rcv = Number(row[5]) || 0;
+          const iss = Number(row[6]) || 0;
+          const bal = bf + rcv - iss;
+          tr.querySelector('[data-calc="bf"]').textContent = fmtAccounting(bf * pNum);
+          tr.querySelector('[data-calc="rcv"]').textContent = fmtAccounting(rcv * pNum);
+          tr.querySelector('[data-calc="iss"]').textContent = fmtAccounting(iss * pNum);
+          tr.querySelector('[data-calc="balQty"]').textContent = fmtQty(bal);
+          tr.querySelector('[data-calc="balAmt"]').textContent = fmtAccounting(bal * pNum);
+          // Update totals & KPIs
+          const t = computeSheetTotals(s);
+          const setTxt = (id, v) => { const el = slot.querySelector(id); if (el) el.textContent = v; };
+          setTxt('#pl-tot-bf', fmtAccounting(t.sumBf));
+          setTxt('#pl-tot-rcv', fmtAccounting(t.sumRcv));
+          setTxt('#pl-tot-iss', fmtAccounting(t.sumIss));
+          setTxt('#pl-tot-bal', fmtAccounting(t.sumBal));
+          setTxt('#pl-kpi-bf', fmtAccounting(t.sumBf));
+          setTxt('#pl-kpi-rcv', fmtAccounting(t.sumRcv));
+          setTxt('#pl-kpi-iss', fmtAccounting(t.sumIss));
+          setTxt('#pl-kpi-bal', fmtAccounting(t.sumBal));
+          scheduleSave();
+        });
+      });
+    });
+
+    slot.querySelectorAll('[data-del-row]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const ridx = Number(btn.dataset.delRow);
+        const s = getSheet();
+        const name = s.rows[ridx]?.[1] || '';
+        if (!confirm(`ลบรายการ "${name}" ออกจากรายงานนี้?`)) return;
+        s.rows.splice(ridx, 1);
+        await saveLedgerSheets(sheets);
+        draw();
+      });
+    });
+  }
+
+  draw();
+}
+
+return { renderPharmacyLedgerReport, buildPharmacyLedgerPrintHtml };
+})();
+
 const { renderPharmacy } = (() => {
+
 
 
 const DRUG_CATEGORIES = ['ยา', 'วัสดุการแพทย์', 'วัสดุวิทยาศาสตร์', 'วัสดุทางเภสัชกรรม', 'เวชภัณฑ์มิใช่ยา'];
@@ -6206,6 +7007,7 @@ const SUB_MENUS = [
 
 async function renderPharmacy(container, ctx) {
   let sub = 'overview';
+  let stockReportMode = 'official';
   const listState = { q: '', category: '', filter: '', page: 1, pageSize: 25 };
   let selectedStockCardItemId = null;
 
@@ -6220,6 +7022,7 @@ async function renderPharmacy(container, ctx) {
           <p class="page-sub">แยกรายการทะเบียน ยอดเดิมคงเหลือที่ยังไม่จัดสรร คงเหลือรวม พร้อมจ่าย ล็อต บาร์โค้ด และ Stock Card รบ 301</p>
         </div>
         <div class="btn-group">
+          <button class="btn btn-primary btn-sm" id="ph-quick-official-report">🖨️ รายงานคงคลัง (A4 ต้นฉบับ)</button>
           <a class="btn btn-success btn-sm" href="/api/pharmacy/reports/stock.xlsx">ส่งออก Excel คงคลัง</a>
         </div>
       </div>
@@ -6232,6 +7035,11 @@ async function renderPharmacy(container, ctx) {
 
     container.querySelectorAll('[data-psub]').forEach(btn => {
       btn.addEventListener('click', () => { sub = btn.dataset.psub; load(); });
+    });
+    container.querySelector('#ph-quick-official-report')?.addEventListener('click', () => {
+      sub = 'stock_report';
+      stockReportMode = 'official';
+      load();
     });
 
     const slot = container.querySelector('#pharm-slot');
@@ -6278,6 +7086,11 @@ async function renderPharmacy(container, ctx) {
       };
       slot.querySelector('#bc-scan-btn').addEventListener('click', runScan);
       slot.querySelector('#bc-scan-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runScan(); });
+    } else if (sub === 'stock_report' && stockReportMode === 'official') {
+      await renderPharmacyLedgerReport(slot, ctx, () => {
+        stockReportMode = 'legacy';
+        load();
+      });
     } else if (sub === 'registry' || sub === 'stock_report') {
       const qs = new URLSearchParams(listState).toString();
       const data = await api.get(`/api/pharmacy/items?${qs}`);
@@ -6299,6 +7112,7 @@ async function renderPharmacy(container, ctx) {
               <option value="no_barcode" ${listState.filter === 'no_barcode' ? 'selected' : ''}>ยังไม่มีบาร์โค้ด</option>
             </select>
             <button class="btn btn-primary" id="ph-search">ค้นหา</button>
+            ${sub === 'stock_report' ? `<button class="btn btn-sky" id="ph-back-official">← กลับไปรายงานคงคลัง A4 ต้นฉบับ</button>` : ''}
             ${canManage ? `<button class="btn btn-success" id="ph-add-item">+ เพิ่มรายการยา/เวชภัณฑ์</button>` : ''}
           </div>
           <p style="font-size:13px; color:var(--text-muted); margin:0 0 8px;">พบทั้งหมด <strong>${formatNum(p.total)}</strong> รายการ (หน้า ${p.page} / ${p.totalPages})</p>
@@ -6358,6 +7172,7 @@ async function renderPharmacy(container, ctx) {
         load();
       };
       slot.querySelector('#ph-search').addEventListener('click', doSearch);
+      slot.querySelector('#ph-back-official')?.addEventListener('click', () => { stockReportMode = 'official'; load(); });
       slot.querySelector('#ph-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
       slot.querySelector('#ph-cat').addEventListener('change', doSearch);
       slot.querySelector('#ph-filter').addEventListener('change', doSearch);
