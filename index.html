@@ -16298,8 +16298,6 @@ function renderApp() {
           </div>
           <div class="topbar-right">
             <span class="badge badge-info">${esc(u.full_name)} (@${esc(u.operator_username)}) • ${esc(u.role_label)}</span>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-github-sync" title="ตั้งค่าและซิงค์ข้อมูลทั้งหมดบน GitHub">☁️ GitHub Sync</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-share-sync" title="คัดลอกลิงก์หรือบันทึกไฟล์พร้อมข้อมูลล่าสุดไปเปิดเครื่องอื่น">📤 แชร์ให้เครื่องอื่น</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-export-json" title="สำรองข้อมูลทั้งระบบเป็นไฟล์ .json">สำรอง .json</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-import-json" title="นำเข้าข้อมูลจากไฟล์ .json">นำเข้า</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-mode-reset" title="สลับข้อมูลตัวอย่างหรือล้างข้อมูลเริ่มใช้งานจริง">ตัวอย่าง/เริ่มใหม่</button>
@@ -16335,8 +16333,6 @@ function renderApp() {
     state.mobileOpen = false;
     document.getElementById('app-shell').classList.remove('mobile-open');
   });
-  document.getElementById('btn-github-sync')?.addEventListener('click', openGithubSyncModal);
-  document.getElementById('btn-share-sync')?.addEventListener('click', openShareAppModal);
   document.getElementById('btn-export-json')?.addEventListener('click', exportFullJsonBackup);
   document.getElementById('btn-import-json')?.addEventListener('click', triggerFullJsonImport);
   document.getElementById('btn-mode-reset')?.addEventListener('click', openModeResetModal);
