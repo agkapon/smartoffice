@@ -4958,7 +4958,7 @@ function defaultFormSigners(director = 'นายเอกพล อาจโย
     { id: 3, form_key: 'procurement', form_label: 'จัดซื้อ / จัดจ้าง', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos },
     { id: 4, form_key: 'payroll', form_label: 'เงินเดือน / ค่าตอบแทน / OT', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos },
     { id: 5, form_key: 'leave', form_label: 'ระบบลาออนไลน์', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos },
-    { id: 6, form_key: 'pharmacy', form_label: 'คงคลังยา ONE STOP', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos }
+    { id: 6, form_key: 'pharmacy', form_label: 'รายงานคงคลังยา', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos }
   ];
 }
 
@@ -5835,6 +5835,15 @@ function migrateDbStateIfNeeded(st) {
     changed = true;
   }
 
+  if (Array.isArray(st.formSigners)) {
+    st.formSigners.forEach(fs => {
+      if (fs && fs.form_key === 'pharmacy' && fs.form_label === 'คงคลังยา ONE STOP') {
+        fs.form_label = 'รายงานคงคลังยา';
+        changed = true;
+      }
+    });
+  }
+
   return changed;
 }
 
@@ -5895,12 +5904,15 @@ function addAudit(module, action, summary, docNo = '', entityType = '', entityId
 function sanitizeUser(u) {
   if (!u) return null;
   const roleDef = ROLE_DEFINITIONS[u.role] || ROLE_DEFINITIONS.staff;
+  const stf = (dbState?.staff || []).find(s => s.id === u.staff_id);
   return {
     id: u.id,
     staff_id: u.staff_id,
     username: u.username,
     full_name: u.full_name,
     email: u.email || '',
+    position: stf?.position || u.position || '',
+    sub_unit: stf?.sub_unit || u.sub_unit || '',
     role: u.role,
     role_label: roleDef.label,
     modules: Array.isArray(u.modules) ? u.modules : roleDef.defaultModules,
@@ -6317,6 +6329,21 @@ async function apiRequest(method, url, body = null) {
     saveDbState(dbState);
     return { item };
   }
+  let m = pathname.match(/^\/api\/staff\/(\d+)$/);
+  if (method === 'DELETE' && m) {
+    const id = Number(m[1]);
+    const idx = dbState.staff.findIndex(x => x.id === id);
+    if (idx < 0) throw new Error('ไม่พบรายชื่อเจ้าหน้าที่');
+    const removed = dbState.staff[idx];
+    dbState.staff.splice(idx, 1);
+    dbState.users.forEach(u => { if (u.staff_id === id) u.staff_id = null; });
+    dbState.leaveEntitlements = (dbState.leaveEntitlements || []).filter(e => e.staff_id !== id);
+    dbState.leaveRequests = (dbState.leaveRequests || []).filter(r => r.staff_id !== id);
+    (dbState.assets || []).forEach(a => { if (a.responsible_staff_id === id) a.responsible_staff_id = null; });
+    addAudit('leave', 'delete_staff', `ลบรายชื่อเจ้าหน้าที่ ${removed.full_name} (@${removed.username})`);
+    saveDbState(dbState);
+    return { ok: true };
+  }
   if (method === 'GET' && pathname === '/api/users') {
     return { items: dbState.users.map(sanitizeUser) };
   }
@@ -6335,7 +6362,7 @@ async function apiRequest(method, url, body = null) {
     saveDbState(dbState);
     return { item: sanitizeUser(usr) };
   }
-  let m = pathname.match(/^\/api\/users\/(\d+)$/);
+  m = pathname.match(/^\/api\/users\/(\d+)$/);
   if (method === 'PUT' && m) {
     const u = dbState.users.find(x => x.id === Number(m[1]));
     if (!u) throw new Error('ไม่พบผู้ใช้');
@@ -6349,6 +6376,20 @@ async function apiRequest(method, url, body = null) {
     addAudit('users', 'update', `แก้ไขสิทธิ์ผู้ใช้ @${u.username}`);
     saveDbState(dbState);
     return { item: sanitizeUser(u) };
+  }
+  if (method === 'DELETE' && m) {
+    const id = Number(m[1]);
+    const idx = dbState.users.findIndex(x => x.id === id);
+    if (idx < 0) throw new Error('ไม่พบบัญชีผู้ใช้');
+    const target = dbState.users[idx];
+    if (id === dbState.currentUserId) throw new Error('ไม่สามารถลบบัญชีที่กำลังเข้าสู่ระบบอยู่ได้');
+    if (target.role === 'admin' && dbState.users.filter(x => x.role === 'admin' && x.active && x.id !== id).length === 0) {
+      throw new Error('ไม่สามารถลบผู้ดูแลระบบคนสุดท้ายได้');
+    }
+    dbState.users.splice(idx, 1);
+    addAudit('users', 'delete', `ลบบัญชีผู้ใช้ ${target.full_name} (@${target.username})`);
+    saveDbState(dbState);
+    return { ok: true };
   }
 
   if (method === 'GET' && pathname === '/api/settings') {
@@ -10747,6 +10788,7 @@ async function renderLeave(container, ctx) {
     const c = data.status_counts;
     const canSubmit = ctx.canWrite('leave', 'leave_request');
     const canApprove = ctx.user.canApprove || ctx.user.role === 'staff';
+    const canDeleteStaff = ctx.user.role === 'admin' || ctx.user.role === 'staff';
 
     container.innerHTML = `
       <div class="page-head">
@@ -10815,10 +10857,10 @@ async function renderLeave(container, ctx) {
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>ชื่อ–สกุล (Username)</th><th>ตำแหน่ง</th><th class="num">ลาป่วย</th><th class="num">ลากิจส่วนตัว</th><th class="num">ลาคลอดบุตร</th><th class="num">ลาพักผ่อน</th><th class="num">รวมวันลา</th><th class="num">พักผ่อนคงเหลือ</th></tr>
+              <tr><th>ชื่อ–สกุล (Username)</th><th>ตำแหน่ง</th><th class="num">ลาป่วย</th><th class="num">ลากิจส่วนตัว</th><th class="num">ลาคลอดบุตร</th><th class="num">ลาพักผ่อน</th><th class="num">รวมวันลา</th><th class="num">พักผ่อนคงเหลือ</th>${canDeleteStaff ? '<th>จัดการ</th>' : ''}</tr>
             </thead>
             <tbody>
-              ${data.staff_summary.length === 0 ? `<tr><td colspan="8" class="empty-state">ยังไม่มีรายชื่อเจ้าหน้าที่</td></tr>` : data.staff_summary.map(s => `
+              ${data.staff_summary.length === 0 ? `<tr><td colspan="${canDeleteStaff ? 9 : 8}" class="empty-state">ยังไม่มีรายชื่อเจ้าหน้าที่</td></tr>` : data.staff_summary.map(s => `
                 <tr>
                   <td><strong>${esc(s.full_name)}</strong> <code>@${esc(s.username)}</code></td>
                   <td>${esc(s.position || '—')}</td>
@@ -10828,6 +10870,7 @@ async function renderLeave(container, ctx) {
                   <td class="num">${s.vacation_days}</td>
                   <td class="num"><strong>${s.total_days}</strong></td>
                   <td class="num">${s.vacation_remaining !== null ? `${s.vacation_remaining} วัน` : '—'}</td>
+                  ${canDeleteStaff ? `<td><button class="btn btn-danger btn-sm" data-del-leave-staff="${s.staff_id}">ลบรายชื่อ</button></td>` : ''}
                 </tr>
               `).join('')}
             </tbody>
@@ -10840,6 +10883,16 @@ async function renderLeave(container, ctx) {
     container.querySelector('#lv-status').addEventListener('change', (e) => { st.status = e.target.value; load(); });
     container.querySelector('#lv-search').addEventListener('click', () => { st.q = container.querySelector('#lv-q').value; load(); });
     container.querySelectorAll('[data-lstatus]').forEach(b => b.addEventListener('click', () => { st.status = b.dataset.lstatus; load(); }));
+    container.querySelectorAll('[data-del-leave-staff]').forEach(btn => btn.addEventListener('click', async () => {
+      const s = data.staff_summary.find(x => x.staff_id === Number(btn.dataset.delLeaveStaff));
+      if (!s) return;
+      if (!confirm(`ยืนยันลบรายชื่อเจ้าหน้าที่ "${s.full_name}" (@${s.username}) ออกจากตารางสรุปวันลาและรายชื่อเจ้าหน้าที่?`)) return;
+      try {
+        await api.del(`/api/staff/${s.staff_id}`);
+        showToast(`ลบรายชื่อเจ้าหน้าที่ ${s.full_name} เรียบร้อยแล้ว`, 'success');
+        load();
+      } catch (err) { showToast(err.message, 'error'); }
+    }));
 
     const buildLeaveSummaryOpts = () => ({
       sheetName: `สรุปวันลา ปีงบ ${data.fiscal_year_be}`,
@@ -13033,25 +13086,16 @@ function bindFilteredItemSelect({ catEl, searchEl, onlyAvailEl, selectEl, items,
 }
 
 const SUB_MENUS = [
-  ['overview', 'ภาพรวมคลังยา'],
-  ['receive', 'รับเข้าคลัง'],
-  ['issue_daily', 'เบิกจ่ายรายวัน'],
-  ['issue_weekly', 'เบิกจ่ายรายสัปดาห์'],
-  ['requisitions', 'ใบขอเบิก'],
   ['stock_report', 'รายงานคงคลัง'],
-  ['monthly', 'ยอดรายเดือน'],
   ['stock_card', 'Stock Card รบ 301'],
+  ['receive', 'รับเข้าคลัง'],
+  ['issue_daily', 'เบิกจ่าย'],
   ['registry', 'ทะเบียนยาและเวชภัณฑ์'],
-  ['barcodes', 'บาร์โค้ดและฉลาก'],
-  ['adjust', 'ตรวจนับและปรับยอด'],
-  ['movements', 'ประวัติรับ–จ่าย'],
-  ['alerts', 'แจ้งเตือน'],
-  ['settings', 'ตั้งค่าคงคลัง'],
-  ['legacy', 'ทะเบียนและรายงานเดิม']
+  ['movements', 'ประวัติรับ–จ่าย']
 ];
 
 async function renderPharmacy(container, ctx) {
-  let sub = 'overview';
+  let sub = 'stock_report';
   let stockReportMode = 'official';
   const listState = { q: '', category: '', filter: '', page: 1, pageSize: 25 };
   let selectedStockCardItemId = null;
@@ -13064,8 +13108,8 @@ async function renderPharmacy(container, ctx) {
     container.innerHTML = `
       <div class="page-head">
         <div>
-          <h2>คงคลังยา ONE STOP</h2>
-          <p class="page-sub">จัดการครบทั้ง ยา วัสดุและครุภัณฑ์ทางการแพทย์ และวัสดุการแพทย์ • รับ-จ่าย ล็อต บาร์โค้ด รายงานคงคลัง A4 และ Stock Card รบ 301</p>
+          <h2>รายงานคงคลังยา</h2>
+          <p class="page-sub">รายงานคงคลังยา วัสดุและครุภัณฑ์ทางการแพทย์ และวัสดุการแพทย์ • รับ–จ่าย รายงานคงคลัง A4 และ Stock Card รบ 301</p>
         </div>
         <div class="btn-group">
           <button class="btn btn-primary btn-sm" id="ph-quick-official-report">🖨️ รายงานคงคลัง (A4 ต้นฉบับ)</button>
@@ -13417,7 +13461,7 @@ async function renderPharmacy(container, ctx) {
       const isWeekly = sub === 'issue_weekly';
       slot.innerHTML = `
         <div class="card">
-          <div class="card-title"><span>${isWeekly ? 'เบิกจ่ายรายสัปดาห์' : 'เบิกจ่ายรายวัน'} (ยา / วัสดุและครุภัณฑ์ทางการแพทย์ / วัสดุการแพทย์ • ตัดแบบ FEFO)</span></div>
+          <div class="card-title"><span>${isWeekly ? 'เบิกจ่ายรายสัปดาห์' : 'เบิกจ่ายยา วัสดุ และครุภัณฑ์ทางการแพทย์'} (ตัดแบบ FEFO)</span></div>
           <form id="iss-form" class="form-grid">
             <div class="field"><label>วันที่เบิกจ่าย *</label><input name="doc_date" type="date" required value="${todayIsoLocal()}" /></div>
             <div class="field"><label>เลขที่ใบเบิกจ่าย</label><input name="doc_no" placeholder="ว่าง = ออกเลขอัตโนมัติ" /></div>
@@ -13993,7 +14037,7 @@ const MODULE_LABELS = {
   supplies: 'วัสดุคงคลัง',
   assets: 'ทะเบียนครุภัณฑ์',
   leave: 'ระบบลาออนไลน์',
-  pharmacy: 'คงคลังยา ONE STOP',
+  pharmacy: 'รายงานคงคลังยา',
   audit: 'ประวัติการดำเนินงาน',
   users: 'จัดการผู้ใช้',
   settings: 'ตั้งค่าหน่วยงาน'
@@ -14017,7 +14061,7 @@ async function renderDashboard(container, ctx) {
       has('leave') && { mod: 'leave', label: 'ระบบลาออนไลน์', val: `${formatNum(c.leave_pending)} รอ / ${formatNum(c.leave_approved)} อนุมัติ`, note: 'ใบลาในปีงบประมาณ', cls: c.leave_pending > 0 ? 'warn' : '' },
       has('supplies') && { mod: 'supplies', label: 'วัสดุคงคลัง (แยกคลังยา)', val: formatNum(c.supplies), note: 'รายการวัสดุใช้งาน' },
       has('assets') && { mod: 'assets', label: 'ทะเบียนครุภัณฑ์คงอยู่', val: formatNum(c.assets), note: 'ครุภัณฑ์ที่มีอยู่ในปีงบนี้' },
-      has('pharmacy') && { mod: 'pharmacy', label: 'คงคลังยา ONE STOP', val: formatNum(c.drug_items), note: 'รายการยาและเวชภัณฑ์ใช้งาน', cls: 'success' }
+      has('pharmacy') && { mod: 'pharmacy', label: 'รายงานคงคลังยา', val: formatNum(c.drug_items), note: 'รายการยาและเวชภัณฑ์ใช้งาน', cls: 'success' }
     ].filter(Boolean);
 
     container.innerHTML = `
@@ -14230,7 +14274,12 @@ async function renderUsers(container, ctx) {
                   <td>${statusBadge(u.role_label)}</td>
                   <td><small>${u.modules.map(m => MODULE_LABELS[m] || m).join(', ')}</small></td>
                   <td>${statusBadge(u.active ? 'ใช้งาน' : 'ปิดใช้งาน')}</td>
-                  <td><button class="btn btn-outline btn-sm" data-edit-user="${u.id}">แก้ไขสิทธิ์ / รีเซ็ตรหัส</button></td>
+                  <td>
+                    <div class="btn-group">
+                      <button class="btn btn-outline btn-sm" data-edit-user="${u.id}">แก้ไขสิทธิ์ / รีเซ็ตรหัส</button>
+                      ${u.id !== ctx.user.id ? `<button class="btn btn-danger btn-sm" data-del-user="${u.id}">ลบรายชื่อ</button>` : `<button class="btn btn-outline btn-sm" disabled title="ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้">กำลังใช้งาน</button>`}
+                    </div>
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
@@ -14361,6 +14410,18 @@ async function renderUsers(container, ctx) {
         openUserModal(u);
       });
     });
+    container.querySelectorAll('[data-del-user]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const u = users.find(x => x.id === Number(btn.dataset.delUser));
+        if (!u) return;
+        if (!confirm(`ยืนยันลบบัญชีผู้ใช้ "${u.full_name}" (@${u.username}) ออกจากระบบ?`)) return;
+        try {
+          await api.del(`/api/users/${u.id}`);
+          showToast(`ลบบัญชีผู้ใช้ ${u.full_name} เรียบร้อยแล้ว`, 'success');
+          load();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    });
   }
   await load();
 }
@@ -14487,10 +14548,10 @@ async function renderSettings(container, ctx) {
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>รหัส</th><th>ชื่อ–สกุล</th><th>Username</th><th>ตำแหน่ง</th><th>หน่วยงานย่อย</th><th>ประเภทบุคลากร</th><th>สถานะ</th></tr>
+                <tr><th>รหัส</th><th>ชื่อ–สกุล</th><th>Username</th><th>ตำแหน่ง</th><th>หน่วยงานย่อย</th><th>ประเภทบุคลากร</th><th>สถานะ</th><th>จัดการ</th></tr>
               </thead>
               <tbody>
-                ${staff.length === 0 ? `<tr><td colspan="7" class="empty-state">ยังไม่มีรายชื่อเจ้าหน้าที่</td></tr>` : staff.map(s => `
+                ${staff.length === 0 ? `<tr><td colspan="8" class="empty-state">ยังไม่มีรายชื่อเจ้าหน้าที่</td></tr>` : staff.map(s => `
                   <tr>
                     <td>${esc(s.staff_code || '—')}</td>
                     <td><strong>${esc(s.full_name)}</strong></td>
@@ -14499,6 +14560,7 @@ async function renderSettings(container, ctx) {
                     <td>${esc(s.sub_unit || '—')}</td>
                     <td>${esc(s.personnel_type)}</td>
                     <td>${statusBadge(s.active ? 'ใช้งาน' : 'พ้นสภาพ')}</td>
+                    <td><button class="btn btn-danger btn-sm" data-del-staff="${s.id}">ลบรายชื่อ</button></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -14506,6 +14568,18 @@ async function renderSettings(container, ctx) {
           </div>
         </div>
       `;
+      slot.querySelectorAll('[data-del-staff]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const s = staff.find(x => x.id === Number(btn.dataset.delStaff));
+          if (!s) return;
+          if (!confirm(`ยืนยันลบรายชื่อเจ้าหน้าที่ "${s.full_name}" (@${s.username}) ออกจากระบบ?`)) return;
+          try {
+            await api.del(`/api/staff/${s.id}`);
+            showToast(`ลบรายชื่อเจ้าหน้าที่ ${s.full_name} เรียบร้อยแล้ว`, 'success');
+            load();
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      });
       slot.querySelector('#btn-add-staff').addEventListener('click', () => {
         openModal({
           title: 'เพิ่มรายชื่อเจ้าหน้าที่',
@@ -14733,7 +14807,7 @@ const NAV_ITEMS = [
   { id: 'supplies', icon: '📦', label: 'วัสดุคงคลัง' },
   { id: 'assets', icon: '🏥', label: 'ทะเบียนครุภัณฑ์' },
   { id: 'leave', icon: '🗓️', label: 'ระบบลาออนไลน์' },
-  { id: 'pharmacy', icon: '💊', label: 'คงคลังยา ONE STOP' },
+  { id: 'pharmacy', icon: '💊', label: 'รายงานคงคลังยา' },
   { id: 'audit', icon: '🔍', label: 'ประวัติการดำเนินงาน' },
   { id: 'users', icon: '👥', label: 'จัดการผู้ใช้' },
   { id: 'settings', icon: '⚙️', label: 'ตั้งค่าหน่วยงาน' }
