@@ -1917,6 +1917,73 @@ function exportSelfContainedHtmlSnapshot() {
   showToast('บันทึกไฟล์ smart-office-rphst.html พร้อมข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
 }
 
+function openGithubSyncModal() {
+  const gh = window.__SMART_OFFICE_GITHUB__;
+  if (!gh) return;
+  const cfg = gh.getConfig();
+  openModal({
+    title: '☁️ ตั้งค่าเก็บและซิงค์ข้อมูลบน GitHub',
+    bodyHtml: `
+      <p style="margin-top:0; font-size:13px; line-height:1.5;">
+        ทุกเครื่องที่เปิดลิงก์แอปจะดึงข้อมูลล่าสุดจากไฟล์ <code>${esc(cfg.path)}</code> ใน GitHub อัตโนมัติ (Token จะเก็บไว้เฉพาะในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub)
+      </p>
+      <form id="gh-sync-form" class="form-grid">
+        <div class="field"><label>เจ้าของ Repo (Owner)</label><input name="owner" value="${esc(cfg.owner)}" required /></div>
+        <div class="field"><label>ชื่อ Repo</label><input name="repo" value="${esc(cfg.repo)}" required /></div>
+        <div class="field"><label>Branch</label><input name="branch" value="${esc(cfg.branch)}" required /></div>
+        <div class="field"><label>ที่อยู่ไฟล์ข้อมูล (JSON)</label><input name="path" value="${esc(cfg.path)}" required /></div>
+        <div class="field" style="grid-column:1/-1;">
+          <label>GitHub Token (Personal Access Token ที่มีสิทธิ์ repo)</label>
+          <input type="password" name="token" value="${esc(cfg.token || '')}" placeholder="ghp_... หรือ github_pat_... (ใส่เฉพาะเครื่องที่ต้องการบันทึกข้อมูลขึ้น GitHub)" />
+        </div>
+        <label style="grid-column:1/-1; display:flex; align-items:center; gap:8px; font-size:13px;">
+          <input type="checkbox" name="enabled" ${cfg.enabled ? 'checked' : ''} /> เปิดใช้งานซิงค์ข้อมูลกับ GitHub อัตโนมัติ
+        </label>
+      </form>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-sky btn-sm" id="gh-pull-now">⬇️ ดึงข้อมูลจาก GitHub ตอนนี้</button>
+        <button type="button" class="btn btn-primary btn-sm" id="gh-push-now">⬆️ บันทึกขึ้น GitHub ตอนนี้</button>
+      </div>
+    `,
+    footerHtml: `<button type="button" class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">ปิด</button><button type="submit" form="gh-sync-form" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>`,
+    onMount: ({ close }) => {
+      const readForm = () => {
+        const fd = new FormData(document.getElementById('gh-sync-form'));
+        return {
+          owner: String(fd.get('owner') || '').trim(),
+          repo: String(fd.get('repo') || '').trim(),
+          branch: String(fd.get('branch') || 'main').trim(),
+          path: String(fd.get('path') || 'data/smart-office-data.json').trim(),
+          token: String(fd.get('token') || '').trim(),
+          enabled: document.querySelector('#gh-sync-form [name="enabled"]').checked
+        };
+      };
+      document.getElementById('gh-sync-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        gh.saveConfig(readForm());
+        showToast('บันทึกการตั้งค่า GitHub Sync แล้ว', 'success');
+        close();
+      });
+      document.getElementById('gh-pull-now').addEventListener('click', async () => {
+        gh.saveConfig(readForm());
+        const res = await gh.pullFromGithub({ force: true });
+        if (res.status === 'updated') {
+          showToast('ดึงข้อมูลล่าสุดจาก GitHub สำเร็จ กำลังรีเฟรช...', 'success');
+          setTimeout(() => location.reload(), 500);
+        } else if (res.status === 'not_found') {
+          showToast('ยังไม่พบไฟล์ข้อมูลบน GitHub (กดปุ่ม บันทึกขึ้น GitHub ตอนนี้ เพื่อสร้างไฟล์แรก)', 'info');
+        } else {
+          showToast('ดึงข้อมูลไม่สำเร็จ: ' + (res.reason || 'ไม่ทราบสาเหตุ'), 'error');
+        }
+      });
+      document.getElementById('gh-push-now').addEventListener('click', async () => {
+        gh.saveConfig(readForm());
+        await gh.pushToGithub({ manual: true });
+      });
+    }
+  });
+}
+
 function openShareAppModal() {
   const isFileProto = window.location.protocol === 'file:';
   openModal({
@@ -5187,6 +5254,7 @@ return { buildZipUint8Array, triggerUint8Download, XlsxWorkbook, DocxDocument, e
 
 // ============================================================================
 // ============================================================================
+// ============================================================================
 // CLIENT-SIDE LOCALSTORAGE BACKEND FOR FULL SMART OFFICE รพ.สต. (12 MODULES)
 // ============================================================================
 const STORAGE_KEY = 'smart_office_rphst_full_html_v1';
@@ -6224,13 +6292,169 @@ function loadDbState() {
   return demo;
 }
 
-function saveDbState(st) {
+function saveDbState(st, opts = {}) {
   try {
     if (st && typeof st === 'object') st._syncAt = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    if (!opts.skipGithubPush && typeof window !== 'undefined' && window.__SMART_OFFICE_GITHUB__) {
+      window.__SMART_OFFICE_GITHUB__.schedulePush();
+    }
   } catch (e) {
     showToast('บันทึกข้อมูลลงเบราว์เซอร์ไม่สำเร็จ (พื้นที่จัดเก็บอาจเต็ม แนะนำสำรองข้อมูล .json)', 'error');
   }
+}
+
+const GITHUB_SYNC_CFG_KEY = 'smart_office_github_sync_cfg_v1';
+let __ghPushTimer = null;
+let __ghPushing = false;
+
+function getGithubSyncConfig() {
+  const def = { enabled: true, owner: 'agkapon', repo: 'smartoffice', branch: 'main', path: 'data/smart-office-data.json', token: '' };
+  try {
+    const raw = localStorage.getItem(GITHUB_SYNC_CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return { ...def, ...p };
+    }
+  } catch {}
+  return def;
+}
+
+function saveGithubSyncConfig(cfg) {
+  try {
+    localStorage.setItem(GITHUB_SYNC_CFG_KEY, JSON.stringify(cfg));
+  } catch {}
+}
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function updateGithubBadgeUi(stateText, color = '') {
+  const btn = typeof document !== 'undefined' ? document.getElementById('btn-github-sync') : null;
+  if (!btn) return;
+  btn.textContent = stateText;
+  btn.style.borderColor = color || '';
+  btn.style.color = color || '';
+}
+
+async function pullFromGithub({ force = false } = {}) {
+  const cfg = getGithubSyncConfig();
+  if (!cfg.enabled || !cfg.owner || !cfg.repo || !cfg.path) return { ok: false, reason: 'disabled' };
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+  try {
+    const branch = cfg.branch || 'main';
+    let res;
+    if (cfg.token) {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+      res = await fetch(apiUrl, {
+        headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${cfg.token}` },
+        cache: 'no-store',
+        signal: ctrl?.signal
+      });
+    } else {
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(branch)}/${cfg.path.split('/').map(encodeURIComponent).join('/')}?_t=${Date.now()}`;
+      res = await fetch(rawUrl, { cache: 'no-store', signal: ctrl?.signal });
+    }
+    if (res.status === 404) return { ok: true, status: 'not_found' };
+    if (!res.ok) return { ok: false, statusCode: res.status, reason: `HTTP ${res.status}` };
+    const parsed = await res.json();
+    if (!parsed || typeof parsed !== 'object' || !parsed.org || !Array.isArray(parsed.users)) {
+      return { ok: false, reason: 'invalid_format' };
+    }
+    const remoteAt = Number(parsed._syncAt || 0);
+    const localAt = Number(dbState?._syncAt || 0);
+    if (force || remoteAt > localAt) {
+      migrateDbStateIfNeeded(parsed);
+      dbState = parsed;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+      return { ok: true, status: 'updated', syncAt: remoteAt };
+    }
+    return { ok: true, status: 'up_to_date' };
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'network_error' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function pushToGithub({ manual = false } = {}) {
+  const cfg = getGithubSyncConfig();
+  if (!cfg.owner || !cfg.repo || !cfg.path) return { ok: false, reason: 'missing_repo' };
+  if (!cfg.token) {
+    if (manual) showToast('กรุณากรอก GitHub Token ก่อนบันทึกขึ้น GitHub', 'warning');
+    return { ok: false, reason: 'no_token' };
+  }
+  if (__ghPushing) return { ok: false, reason: 'busy' };
+  __ghPushing = true;
+  updateGithubBadgeUi('☁️ กำลังบันทึก GitHub...', '#0369a1');
+  try {
+    const branch = cfg.branch || 'main';
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+    let sha = null;
+    const headRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}` },
+      cache: 'no-store'
+    });
+    if (headRes.ok) {
+      const meta = await headRes.json();
+      sha = meta?.sha || null;
+    } else if (headRes.status !== 404) {
+      throw new Error(`HTTP ${headRes.status}`);
+    }
+    const payload = {
+      message: `Sync Smart Office data (${new Date().toISOString()})`,
+      content: utf8ToBase64(JSON.stringify(dbState, null, 2)),
+      branch,
+      ...(sha ? { sha } : {})
+    };
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!putRes.ok) {
+      const errJson = await putRes.json().catch(() => ({}));
+      throw new Error(errJson?.message || `HTTP ${putRes.status}`);
+    }
+    updateGithubBadgeUi('☁️ ซิงค์ GitHub แล้ว', '#15803d');
+    if (manual) showToast('บันทึกข้อมูลทั้งหมดขึ้น GitHub เรียบร้อยแล้ว', 'success');
+    return { ok: true };
+  } catch (err) {
+    updateGithubBadgeUi('☁️ ซิงค์ GitHub ผิดพลาด', '#b91c1c');
+    if (manual) showToast('บันทึกขึ้น GitHub ไม่สำเร็จ: ' + err.message, 'error');
+    return { ok: false, reason: err.message };
+  } finally {
+    __ghPushing = false;
+  }
+}
+
+function scheduleGithubPush() {
+  const cfg = getGithubSyncConfig();
+  if (!cfg.enabled || !cfg.token) return;
+  if (__ghPushTimer) clearTimeout(__ghPushTimer);
+  __ghPushTimer = setTimeout(() => { pushToGithub({ manual: false }); }, 1200);
+}
+
+if (typeof window !== 'undefined') {
+  window.__SMART_OFFICE_GITHUB__ = {
+    getConfig: getGithubSyncConfig,
+    saveConfig: saveGithubSyncConfig,
+    pullFromGithub,
+    pushToGithub,
+    schedulePush: scheduleGithubPush
+  };
 }
 
 let dbState = loadDbState();
@@ -15794,6 +16018,12 @@ return { renderDashboard, renderAudit, renderUsers, renderSettings };
 
 
 
+
+
+
+
+
+
 const NAV_ITEMS = [
   { id: 'dashboard', icon: '📊', label: 'ภาพรวมสำนักงาน' },
   { id: 'payroll', icon: '💰', label: 'เงินเดือน / OT / ตารางเวร' },
@@ -15840,6 +16070,12 @@ function canWrite(moduleName, action = 'write') {
 async function init() {
   if (typeof window !== 'undefined' && typeof window.__applyIncomingSyncHash === 'function') {
     await window.__applyIncomingSyncHash();
+  }
+  if (typeof window !== 'undefined' && window.__SMART_OFFICE_GITHUB__?.pullFromGithub) {
+    const syncRes = await window.__SMART_OFFICE_GITHUB__.pullFromGithub();
+    if (syncRes?.status === 'updated') {
+      setTimeout(() => showToast('อัปเดตข้อมูลล่าสุดจาก GitHub เรียบร้อยแล้ว', 'success'), 300);
+    }
   }
   state.system = await api.get('/api/system/status');
   state.fiscalYear = state.system.current_fiscal_year_be || 2570;
@@ -16068,6 +16304,7 @@ function renderApp() {
           </div>
           <div class="topbar-right">
             <span class="badge badge-info">${esc(u.full_name)} (@${esc(u.operator_username)}) • ${esc(u.role_label)}</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-github-sync" title="ตั้งค่าและซิงค์ข้อมูลทั้งหมดบน GitHub">☁️ GitHub Sync</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-share-sync" title="คัดลอกลิงก์หรือบันทึกไฟล์พร้อมข้อมูลล่าสุดไปเปิดเครื่องอื่น">📤 แชร์ให้เครื่องอื่น</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-export-json" title="สำรองข้อมูลทั้งระบบเป็นไฟล์ .json">สำรอง .json</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-import-json" title="นำเข้าข้อมูลจากไฟล์ .json">นำเข้า</button>
@@ -16104,6 +16341,7 @@ function renderApp() {
     state.mobileOpen = false;
     document.getElementById('app-shell').classList.remove('mobile-open');
   });
+  document.getElementById('btn-github-sync')?.addEventListener('click', openGithubSyncModal);
   document.getElementById('btn-share-sync')?.addEventListener('click', openShareAppModal);
   document.getElementById('btn-export-json')?.addEventListener('click', exportFullJsonBackup);
   document.getElementById('btn-import-json')?.addEventListener('click', triggerFullJsonImport);
