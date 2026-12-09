@@ -1063,9 +1063,13 @@ function statusBadge(text) {
 }
 
 function fyOptionsHtml(currentFy, selectedFy) {
-  const cur = Number(currentFy || 2570);
+  const cur = Math.max(2570, Number(currentFy || 2570));
   const sel = Number(selectedFy || cur);
-  const years = [cur + 1, cur, cur - 1, cur - 2, cur - 3];
+  const years = [2570, 2571, 2572, 2573, 2574, 2575];
+  if (sel && !years.includes(sel)) {
+    years.push(sel);
+    years.sort((a, b) => a - b);
+  }
   return years.map(y => `<option value="${y}" ${y === sel ? 'selected' : ''}>ปีงบประมาณ ${y} (1 ต.ค. ${y - 1} – 30 ก.ย. ${y})</option>`).join('');
 }
 
