@@ -1233,7 +1233,7 @@ function defaultHolidays() {
   ];
 }
 
-function defaultFormSigners(director = 'นายสมชาย ใจดี (ตัวอย่าง)', directorPos = 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ') {
+function defaultFormSigners(director = 'นายสมชาย ใจดี (ตัวอย่าง)', directorPos = 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย') {
   return [
     { id: 1, form_key: 'saraban', form_label: 'งานสารบรรณ', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos },
     { id: 2, form_key: 'orders', form_label: 'ทะเบียนคำสั่ง รพ.สต.', verifier_name: '', verifier_position: '', supervisor_name: director, supervisor_position: directorPos, approver_name: director, approver_position: directorPos },
@@ -1254,7 +1254,7 @@ function createFullDemoState() {
 
   const org = {
     id: 1,
-    org_name: 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ',
+    org_name: 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
     parent_agency: 'องค์การบริหารส่วนจังหวัดเลย',
     address: 'ตำบลชมเจริญ อำเภอปากชม จังหวัดเลย 42150',
     phone: '042-000-000',
@@ -1287,9 +1287,9 @@ function createFullDemoState() {
     verifier_name: staff[1].full_name,
     verifier_position: staff[1].position,
     supervisor_name: staff[0].full_name,
-    supervisor_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ',
+    supervisor_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
     approver_name: staff[0].full_name,
-    approver_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ'
+    approver_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย'
   };
 
   const series = [
@@ -1359,7 +1359,7 @@ function createFullDemoState() {
         memo_to: 'ผู้อำนวยการกองสาธารณสุข',
         budget_plan: 'สาธารณสุข  งานบริหารงานทั่วไปเกี่ยวกับสาธารณสุข',
         requester_name: staff[0].full_name,
-        requester_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ',
+        requester_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
         salary_rows: [
           { staff_id: 1, staff_name: staff[0].full_name, position: staff[0].position, salary: 51520, position_allowance: 3500, pts_allowance: 1500, other_allowance: 0, include_in_memo: true },
           { staff_id: 2, staff_name: staff[1].full_name, position: staff[1].position, salary: 24870, position_allowance: 0, pts_allowance: 0, other_allowance: 0, include_in_memo: true },
@@ -1376,7 +1376,7 @@ function createFullDemoState() {
       payload: {
         location_line: 'ตำบลชมเจริญ อำเภอปากชม  จังหวัดเลย',
         certifier_name: staff[0].full_name,
-        certifier_position: 'ผู้อำนวยการ รพ.สต.บ้านชมเจริญ',
+        certifier_position: 'ผู้อำนวยการ รพ.สต.บ้านห้วยอาลัย',
         ch11_rows: [
           { staff_id: 1, staff_name: staff[0].full_name, position: staff[0].position, days: { '1': '/', '2': '/', '3': '/', '4': '/', '8': '/', '9': 'ประชุม', '10': '/', '11': '/' }, amount: 3700, remarks: '' },
           { staff_id: 2, staff_name: staff[1].full_name, position: staff[1].position, days: { '1': '/', '2': '/', '3': '/', '4': '/', '8': '/', '9': '/', '10': 'ลา', '11': '/' }, amount: 3000, remarks: '' },
@@ -1422,7 +1422,7 @@ function createFullDemoState() {
       payment_evidence: { note: '' }, signer: structuredClone(signer),
       payload: {
         inspector_name: staff[0].full_name,
-        inspector_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ',
+        inspector_position: 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
         roster_rows: [
           { staff_id: 2, staff_name: staff[1].full_name, position: staff[1].position, holiday_days: { '5': '/', '6': '/', '7': '/' }, workday_days: { '1': '/', '2': '/', '3': '/', '4': '/' } },
           { staff_id: 4, staff_name: staff[3].full_name, position: staff[3].position, holiday_days: { '13': '/', '14': '/' }, workday_days: { '8': '/', '9': '/', '10': '/', '11': '/', '12': '/' } },
@@ -1495,7 +1495,7 @@ function createFullDemoState() {
     org,
     staff,
     users,
-    formSigners: defaultFormSigners(staff[0].full_name, 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านชมเจริญ'),
+    formSigners: defaultFormSigners(staff[0].full_name, 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย'),
     series,
     holidays: defaultHolidays(),
     allowlist: [],
@@ -1528,7 +1528,7 @@ function createFullBlankState() {
   const now = new Date().toISOString();
   const org = {
     id: 1,
-    org_name: 'โรงพยาบาลส่งเสริมสุขภาพตำบล',
+    org_name: 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย',
     parent_agency: 'องค์การบริหารส่วนจังหวัด',
     address: '',
     phone: '',
@@ -1555,7 +1555,7 @@ function createFullBlankState() {
     org,
     staff: [{ id: 1, staff_code: 'ADMIN-01', full_name: 'ผู้ดูแลระบบ', username: 'admin', position: 'ผู้อำนวยการ รพ.สต.', sub_unit: 'บริหารทั่วไป', personnel_type: 'ข้าราชการ', email: '', active: 1, created_at: now }],
     users: [{ id: 1, staff_id: 1, username: 'admin', full_name: 'ผู้ดูแลระบบ', email: '', role: 'admin', modules: [...ALL_MODULES], password: 'admin', active: 1, created_at: now, updated_at: now }],
-    formSigners: defaultFormSigners('', 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบล'),
+    formSigners: defaultFormSigners('', 'ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย'),
     series: [
       { id: 1, series_key: 'saraban_in', fiscal_year_be: fy, prefix: 'รับ/', next_number: 1, padding: 3 },
       { id: 2, series_key: 'saraban_out', fiscal_year_be: fy, prefix: 'ส่ง/', next_number: 1, padding: 3 },
@@ -1597,6 +1597,10 @@ function loadDbState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && parsed.org && Array.isArray(parsed.users)) {
+        if (!parsed.org.org_name || parsed.org.org_name.includes('บ้านชมเจริญ') || parsed.org.org_name === 'โรงพยาบาลส่งเสริมสุขภาพตำบล') {
+          parsed.org.org_name = 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย';
+          saveDbState(parsed);
+        }
         return parsed;
       }
     }
