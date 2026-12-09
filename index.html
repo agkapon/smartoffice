@@ -4713,7 +4713,9 @@ function exportLeaveFormDocx(r, org) {
     DocxDocument.runXml(memoClosing, { sizePt: 16 }),
     { firstLine: 1418, spaceBefore: 40, spaceAfter: 180 }
   ));
-  appendMemoSignature(doc, sec1, { signerName: r.staff_name, signerPos: r.staff_position || '', spaceBefore: 420 });
+  const memoSignerName = r.memo_signer_name || r.approver_name || 'นายเอกพล อาจโยธา';
+  const memoSignerPos = r.memo_signer_position || r.approver_position || `ผู้อำนวยการ${orgTitle}`;
+  appendMemoSignature(doc, sec1, { signerName: memoSignerName, signerPos: memoSignerPos, spaceBefore: 420 });
 
   // Page 2: แบบใบลาพักผ่อน หรือ แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว
   const sec2 = doc.addSection({ landscape: false });
@@ -4756,24 +4758,98 @@ function exportLeaveFormDocx(r, org) {
     { align: 'center', left: 4400, spaceBefore: 100, spaceAfter: 140, line: 240 }
   ));
 
-  // Bottom 2-column area (Left: Stats + Verifier, Right: Supervisor Opinion + Approver Order)
+  // Bottom 2-column area (Left: Bordered Stats Table + Verifier, Right: Supervisor Opinion + Approver Order)
   const verifierText = `(ลงชื่อ).......................................ผู้ตรวจสอบ\n      (${r.verifier_name || '......................................'})\n(ตำแหน่ง) ${r.verifier_position || '.......................................'}\n     วันที่ ${cDate.day}/${cDate.month}/${cDate.year}`;
   const dStr = dDate ? `${dDate.day}/${dDate.month}/${dDate.year}` : '......../........../........';
-  const rightText = `ความเห็นผู้บังคับบัญชา\n${r.supervisor_opinion || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}\n\nคำสั่ง   ${chk(r.status === 'อนุมัติ')} อนุญาต    ${chk(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต\n${r.approver_order || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.approver_name || r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.approver_position || r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}`;
+  const opinionText = `ความเห็นผู้บังคับบัญชา\n${r.supervisor_opinion || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}`;
+  const orderText = `คำสั่ง   ${chk(r.status === 'อนุมัติ')} อนุญาต    ${chk(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต\n${r.approver_order || '..................................................................'}\n..................................................................\n(ลงชื่อ)...................................................\n      (${r.approver_name || r.supervisor_name || '............................................'})\n(ตำแหน่ง) ${r.approver_position || r.supervisor_position || '...........................................'}\n     วันที่ ${dStr}`;
 
-  const statsTableWord = isVacation
-    ? `สถิติการลาในปีงบประมาณนี้\n| ลามาแล้ว: ${numT(stats.vacation.before)} วัน | ลาครั้งนี้: ${numT(stats.vacation.current)} วัน | รวมเป็น: ${numT(stats.vacation.total)} วัน |`
-    : `สถิติการลาในปีงบประมาณนี้\n- ป่วย: แล้ว ${numT(stats.sick.before)} / ครั้งนี้ ${numT(stats.sick.current)} / รวม ${numT(stats.sick.total)} วันทำการ\n- กิจส่วนตัว: แล้ว ${numT(stats.personal.before)} / ครั้งนี้ ${numT(stats.personal.current)} / รวม ${numT(stats.personal.total)} วันทำการ\n- คลอดบุตร: แล้ว ${Number(stats.maternity.before) > 0 ? toThaiDigits(stats.maternity.before) : '—'} / ครั้งนี้ ${Number(stats.maternity.current) > 0 ? toThaiDigits(stats.maternity.current) : '—'} / รวม ${Number(stats.maternity.total) > 0 ? toThaiDigits(stats.maternity.total) : '—'}`;
+  const statsTitleXml = DocxDocument.pXml(
+    DocxDocument.runXml('สถิติการลาในปีงบประมาณนี้', { sizePt: 13.5, bold: true, underline: true }),
+    { spaceBefore: 0, spaceAfter: 60 }
+  );
+  const nestedStatsTblXml = isVacation
+    ? DocxDocument.tableXml({
+        borders: 'all',
+        colWidthsTwips: [1480, 1480, 1480],
+        rows: [
+          {
+            cells: [
+              { text: 'ลามาแล้ว\n(วันทำการ)', sizePt: 12.5, align: 'center' },
+              { text: 'ลาครั้งนี้\n(วันทำการ)', sizePt: 12.5, align: 'center' },
+              { text: 'รวมเป็น\n(วันทำการ)', sizePt: 12.5, align: 'center' }
+            ]
+          },
+          {
+            heightTwips: 360,
+            cells: [
+              { text: numT(stats.vacation.before), sizePt: 12.5, align: 'center' },
+              { text: numT(stats.vacation.current), sizePt: 12.5, align: 'center' },
+              { text: numT(stats.vacation.total), sizePt: 12.5, align: 'center' }
+            ]
+          }
+        ]
+      })
+    : DocxDocument.tableXml({
+        borders: 'all',
+        colWidthsTwips: [1150, 1100, 1100, 1100],
+        rows: [
+          {
+            cells: [
+              { text: 'ประเภทลา', sizePt: 12, align: 'center' },
+              { text: 'ลามาแล้ว', sizePt: 12, align: 'center' },
+              { text: 'ลาครั้งนี้', sizePt: 12, align: 'center' },
+              { text: 'รวมเป็น', sizePt: 12, align: 'center' }
+            ]
+          },
+          {
+            cells: [
+              { text: 'ป่วย', sizePt: 12, align: 'left' },
+              { text: `(วันทำการ)\n${numT(stats.sick.before)}`, sizePt: 12, align: 'center' },
+              { text: `(วันทำการ)\n${numT(stats.sick.current)}`, sizePt: 12, align: 'center' },
+              { text: `(วันทำการ)\n${numT(stats.sick.total)}`, sizePt: 12, align: 'center' }
+            ]
+          },
+          {
+            cells: [
+              { text: 'กิจส่วนตัว', sizePt: 12, align: 'left' },
+              { text: `(วันทำการ)\n${numT(stats.personal.before)}`, sizePt: 12, align: 'center' },
+              { text: `(วันทำการ)\n${numT(stats.personal.current)}`, sizePt: 12, align: 'center' },
+              { text: `(วันทำการ)\n${numT(stats.personal.total)}`, sizePt: 12, align: 'center' }
+            ]
+          },
+          {
+            heightTwips: 360,
+            cells: [
+              { text: 'คลอดบุตร', sizePt: 12, align: 'left' },
+              { text: Number(stats.maternity.before) > 0 ? toThaiDigits(stats.maternity.before) : '', sizePt: 12, align: 'center' },
+              { text: Number(stats.maternity.current) > 0 ? toThaiDigits(stats.maternity.current) : '', sizePt: 12, align: 'center' },
+              { text: Number(stats.maternity.total) > 0 ? toThaiDigits(stats.maternity.total) : '', sizePt: 12, align: 'center' }
+            ]
+          }
+        ]
+      });
+
+  const verifierXml = DocxDocument.pXml(DocxDocument.runXml(verifierText, { sizePt: 13.5 }), { spaceBefore: 160, spaceAfter: 0, line: 230 });
+  const leftStatsRawXml = `${statsTitleXml}${nestedStatsTblXml}<w:p/>`;
 
   sec2.blocks.push(DocxDocument.tableXml({
     borders: 'none',
     colWidthsTwips: [4700, 4650],
-    rows: [{
-      cells: [
-        { text: `${statsTableWord}\n\n${verifierText}`, sizePt: 13.5, align: 'left', vAlign: 'top' },
-        { text: rightText, sizePt: 13.5, align: 'left', vAlign: 'top' }
-      ]
-    }]
+    rows: [
+      {
+        cells: [
+          { rawXml: leftStatsRawXml, vAlign: 'top' },
+          { text: opinionText, sizePt: 13.5, align: 'left', vAlign: 'top', line: 230 }
+        ]
+      },
+      {
+        cells: [
+          { rawXml: verifierXml, vAlign: 'top' },
+          { text: orderText, sizePt: 13.5, align: 'left', vAlign: 'top', line: 230 }
+        ]
+      }
+    ]
   }));
 
   const filename = `ใบ${r.leave_type}-${r.staff_name}.docx`;
@@ -7136,6 +7212,8 @@ async function apiRequest(method, url, body = null) {
       staff_level: b.staff_level || '',
       memo_org: b.memo_org || '', memo_date_text: b.memo_date_text || '', memo_subject: b.memo_subject || '', memo_to: b.memo_to || '',
       memo_origin: b.memo_origin || '', memo_facts: b.memo_facts || '', memo_proposal: b.memo_proposal || '', memo_closing: b.memo_closing || '',
+      memo_signer_name: b.memo_signer_name || leaveSigner.approver_name || 'นายเอกพล อาจโยธา',
+      memo_signer_position: b.memo_signer_position || leaveSigner.approver_position || `ผู้อำนวยการ${dbState.org.org_name || 'โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านห้วยอาลัย'}`,
       leave_stats: b.leave_stats || null,
       leave_type: b.leave_type || 'ลาป่วย', start_date: b.start_date || today, end_date: b.end_date || today,
       day_count: Number(b.day_count || 1), day_unit: b.day_unit || (b.leave_type === 'ลาคลอดบุตร' ? 'วันปฏิทิน' : 'วันทำการ'),
@@ -7177,7 +7255,8 @@ async function apiRequest(method, url, body = null) {
     return { item };
   }
   if (method === 'DELETE' && m) {
-    const u = sanitizeUser(currentUserObj());
+    const rawUser = dbState.users.find(x => x.id === dbState.currentUserId);
+    const u = sanitizeUser(rawUser);
     const isAdminOrDirector = u && (u.role === 'admin' || /ผอ\.?\s*รพ\.?\s*สต|ผู้อำนวยการ/i.test(u.position || ''));
     if (!isAdminOrDirector) throw new Error('เฉพาะผู้ดูแลระบบ (admin) หรือ ผอ.รพ.สต. เท่านั้นที่ลบข้อมูลวันลาได้');
     const idx = dbState.leaveRequests.findIndex(x => x.id === Number(m[1]));
@@ -11232,6 +11311,9 @@ async function renderLeave(container, ctx) {
       const sDate = splitThaiDate(startDate);
       const eDate = splitThaiDate(endDate);
       const cDate = splitThaiDate(todayIsoLocal());
+      const def = data.signer_default || {};
+      const memoSignerName = def.approver_name || 'นายเอกพล อาจโยธา';
+      const memoSignerPos = def.approver_position || `ผู้อำนวยการ${orgName}`;
       return {
         memo_org: `${orgName} สังกัด${parentAgency}`,
         memo_date_text: `${cDate.day} ${cDate.month} ${cDate.year}`,
@@ -11240,7 +11322,9 @@ async function renderLeave(container, ctx) {
         memo_origin: `ด้วย ข้าพเจ้า ${staffName} ตำแหน่ง ${staffPosition || '—'} ปฏิบัติราชการที่ ${orgName} ${orgAddr} สังกัด ${parentAgency} มีความประสงค์ขอ${topic} ตามหลักเกณฑ์และเงื่อนไขเกี่ยวกับการลาของข้าราชการองค์การบริหารส่วนจังหวัด(เพิ่มเติม) ลงวันที่ ๖ พฤศจิกายน ๒๕๔๕ ส่วนที่ ๕`,
         memo_facts: `เพื่อให้ถูกต้องตามระเบียบการลา ของข้าราชการ${parentAgency} ข้าพเจ้าขอส่งเอกสารใบ${topic} ระหว่างวันที่ ${sDate.full} ถึง วันที่ ${eDate.full} รวม ${toThaiDigits(dayCount || 1)} วัน`,
         memo_proposal: `ในการ${topic}ครั้งนี้ ไม่ส่งผลกระทบต่อหน่วยงานไม่เกิดความเสียหายต่อทางราชการและประชาชนในพื้นที่รับผิดชอบแต่อย่างใด`,
-        memo_closing: 'จึงเรียนมาเพื่อโปรดทราบและพิจารณา'
+        memo_closing: 'จึงเรียนมาเพื่อโปรดทราบและพิจารณา',
+        memo_signer_name: memoSignerName,
+        memo_signer_position: memoSignerPos
       };
     };
 
@@ -11381,6 +11465,8 @@ async function renderLeave(container, ctx) {
                 <div class="field" style="grid-column:1/-1;"><label>ข้อเท็จจริง</label><textarea name="memo_facts" id="lvf-memo-facts" rows="2">${esc(existing?.memo_facts || defMemo.memo_facts)}</textarea></div>
                 <div class="field" style="grid-column:1/-1;"><label>ข้อพิจารณา/ข้อเสนอ</label><textarea name="memo_proposal" id="lvf-memo-proposal" rows="2">${esc(existing?.memo_proposal || defMemo.memo_proposal)}</textarea></div>
                 <div class="field" style="grid-column:1/-1;"><label>คำลงท้าย</label><input name="memo_closing" id="lvf-memo-closing" value="${esc(existing?.memo_closing || defMemo.memo_closing)}" /></div>
+                <div class="field"><label>ผู้ลงนามในบันทึกขอส่งใบลา</label><input name="memo_signer_name" id="lvf-memo-signer-name" value="${esc(existing?.memo_signer_name || defMemo.memo_signer_name)}" /></div>
+                <div class="field"><label>ตำแหน่งผู้ลงนามในบันทึกขอส่งใบลา</label><input name="memo_signer_position" id="lvf-memo-signer-pos" value="${esc(existing?.memo_signer_position || defMemo.memo_signer_position)}" /></div>
               </div>
             </div>
           </form>
@@ -11388,7 +11474,7 @@ async function renderLeave(container, ctx) {
         footerHtml: `<button type="button" class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">ยกเลิก</button><button type="submit" form="lv-form" class="btn btn-primary">${isEdit ? 'บันทึกการแก้ไข' : 'ยืนยันยื่นใบลา'}</button>`,
         onMount: ({ close }) => {
           let memoTouched = isEdit && Boolean(existing?.memo_origin || existing?.memo_facts || existing?.memo_proposal || existing?.memo_subject);
-          ['lvf-memo-org', 'lvf-memo-date', 'lvf-memo-subject', 'lvf-memo-to', 'lvf-memo-origin', 'lvf-memo-facts', 'lvf-memo-proposal', 'lvf-memo-closing'].forEach(id => {
+          ['lvf-memo-org', 'lvf-memo-date', 'lvf-memo-subject', 'lvf-memo-to', 'lvf-memo-origin', 'lvf-memo-facts', 'lvf-memo-proposal', 'lvf-memo-closing', 'lvf-memo-signer-name', 'lvf-memo-signer-pos'].forEach(id => {
             document.getElementById(id)?.addEventListener('input', () => { memoTouched = true; });
           });
 
@@ -11411,6 +11497,8 @@ async function renderLeave(container, ctx) {
             document.getElementById('lvf-memo-facts').value = m.memo_facts;
             document.getElementById('lvf-memo-proposal').value = m.memo_proposal;
             document.getElementById('lvf-memo-closing').value = m.memo_closing;
+            document.getElementById('lvf-memo-signer-name').value = m.memo_signer_name;
+            document.getElementById('lvf-memo-signer-pos').value = m.memo_signer_position;
           };
           document.getElementById('lvf-reset-memo')?.addEventListener('click', () => {
             memoTouched = false;
@@ -11608,6 +11696,9 @@ async function renderLeave(container, ctx) {
       const memoFacts = r.memo_facts || `เพื่อให้ถูกต้องตามระเบียบการลา ของข้าราชการ${parentAgency} ข้าพเจ้าขอส่งเอกสารใบ${leaveTopic} ระหว่างวันที่ ${sDate.full} ถึง วันที่ ${eDate.full} รวม ${toThaiDigits(r.day_count)} วัน`;
       const memoProposal = r.memo_proposal || `ในการ${leaveTopic}ครั้งนี้ ไม่ส่งผลกระทบต่อหน่วยงานไม่เกิดความเสียหายต่อทางราชการและประชาชนในพื้นที่รับผิดชอบแต่อย่างใด`;
       const memoClosing = r.memo_closing || 'จึงเรียนมาเพื่อโปรดทราบและพิจารณา';
+      const defSigner = data.signer_default || {};
+      const memoSignerName = r.memo_signer_name || defSigner.approver_name || 'นายเอกพล อาจโยธา';
+      const memoSignerPos = r.memo_signer_position || defSigner.approver_position || `ผู้อำนวยการ${orgName}`;
       const formTo = r.approver_position || `ผู้อำนวยการ${orgName}`;
       const docNoShow = toThaiDigits(r.doc_no || 'ลย ๕๑๐๐๖.๓๔/');
       const stats = r.leave_stats || {
@@ -11660,31 +11751,36 @@ async function renderLeave(container, ctx) {
           <div class="gov-memo-closing">${esc(memoClosing)}</div>
           <div class="gov-memo-sign-wrap" style="margin-top:42px;">
             <div class="gov-memo-sign-space"></div>
-            <div>( ${esc(r.staff_name)} )</div>
-            <div>${esc(r.staff_position || '')}</div>
+            <div>( ${esc(memoSignerName)} )</div>
+            <div>${esc(memoSignerPos)}</div>
           </div>
         </div>
       `;
 
-      const rightOpinionAndOrder = `
-        <div style="font-size:13.5pt;line-height:1.45;">
-          <div style="text-decoration:underline;font-weight:700;margin-bottom:6px;">ความเห็นผู้บังคับบัญชา</div>
-          <div style="border-bottom:1pt dotted #000;min-height:20px;padding-left:6px;">${esc(r.supervisor_opinion || '')}</div>
-          <div style="border-bottom:1pt dotted #000;min-height:20px;margin-bottom:10px;"></div>
+      const opinionBlock = `
+        <div style="font-size:13.5pt;line-height:1.42;">
+          <div style="text-decoration:underline;font-weight:700;margin-bottom:4px;">ความเห็นผู้บังคับบัญชา</div>
+          <div style="border-bottom:1pt dotted #000;min-height:19px;padding-left:6px;">${esc(r.supervisor_opinion || '')}</div>
+          <div style="border-bottom:1pt dotted #000;min-height:19px;margin-bottom:8px;"></div>
           <div>(ลงชื่อ).........................................................</div>
           <div style="padding-left:34px;">(${esc(r.supervisor_name || '...............................................')})</div>
           <div>(ตำแหน่ง) ${esc(r.supervisor_position || '................................................')}</div>
-          <div style="padding-left:24px;margin-bottom:14px;">วันที่ ${dDate ? `${esc(dDate.day)}/${esc(dDate.month)}/${esc(dDate.year)}` : '........../............/........'}</div>
+          <div style="padding-left:24px;">วันที่ ${dDate ? `${esc(dDate.day)}/${esc(dDate.month)}/${esc(dDate.year)}` : '........../............/........'}</div>
+        </div>
+      `;
+      const orderBlock = `
+        <div style="font-size:13.5pt;line-height:1.42;">
           <div style="text-decoration:underline;font-weight:700;margin-bottom:4px;">คำสั่ง</div>
-          <div style="margin-bottom:6px;padding-left:14px;">${box(r.status === 'อนุมัติ')} อนุญาต &nbsp;&nbsp;&nbsp;&nbsp; ${box(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต</div>
-          <div style="border-bottom:1pt dotted #000;min-height:20px;padding-left:6px;">${esc(r.approver_order || '')}</div>
-          <div style="border-bottom:1pt dotted #000;min-height:20px;margin-bottom:10px;"></div>
+          <div style="margin-bottom:4px;padding-left:14px;">${box(r.status === 'อนุมัติ')} อนุญาต &nbsp;&nbsp;&nbsp;&nbsp; ${box(r.status === 'ไม่อนุมัติ')} ไม่อนุญาต</div>
+          <div style="border-bottom:1pt dotted #000;min-height:19px;padding-left:6px;">${esc(r.approver_order || '')}</div>
+          <div style="border-bottom:1pt dotted #000;min-height:19px;margin-bottom:8px;"></div>
           <div>(ลงชื่อ).........................................................</div>
           <div style="padding-left:34px;">(${esc(r.approver_name || r.supervisor_name || '...............................................')})</div>
           <div>(ตำแหน่ง) ${esc(r.approver_position || r.supervisor_position || '................................................')}</div>
           <div style="padding-left:24px;">วันที่ ${dDate ? `${esc(dDate.day)}/${esc(dDate.month)}/${esc(dDate.year)}` : '........../............/........'}</div>
         </div>
       `;
+      const rightOpinionAndOrder = `${opinionBlock}<div style="margin-top:12px;">${orderBlock}</div>`;
 
       const verifierBlock = `
         <div style="font-size:13.5pt;line-height:1.45;margin-top:14px;">
@@ -11791,9 +11887,12 @@ async function renderLeave(container, ctx) {
                   </tr>
                 </tbody>
               </table>
-              ${verifierBlock}
             </div>
-            <div style="flex:1;">${rightOpinionAndOrder}</div>
+            <div style="flex:1;">${opinionBlock}</div>
+          </div>
+          <div style="display:flex;gap:18px;align-items:flex-start;margin-top:8px;">
+            <div style="flex:1.05;">${verifierBlock}</div>
+            <div style="flex:1;">${orderBlock}</div>
           </div>
         </div>
       `;
